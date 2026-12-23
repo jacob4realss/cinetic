@@ -36,19 +36,25 @@ export const CAST: Record<string, Look> = {
 };
 
 export type Arm = { abd: number; sw: number; el: number; elz?: number };
-export type Foot = { z: number; y: number; p: number; x?: number };
+/** z, y: where the flat sole would sit (z ahead of the hips). p > 0 rolls up onto the ball, p < 0 back onto the heel.
+ *  x moves the foot outward, toe bends the front of the shoe back up so it stays flat while the heel lifts */
+export type Foot = { z: number; y: number; p: number; x?: number; toe?: number };
 export type Face = { lx: number; ly: number; lid: number; brow: number; tilt: number; smile: number; open: number };
+/** what hair, strings and cheeks feel: the body's own speed a moment ago */
+export type Drag = { v: number; f: number };
 export type Pose = {
   x: number; y: number; z: number; yaw: number; pitch: number; roll: number;
   hip: number; // pelvis height offset (negative crouches; the knees solve themselves)
   lean: number; twist: number; side: number;
+  sx: number; hyaw: number; // pelvis: sideways weight shift and turn, the feet stay where they are
+  br: number; // breath, -1..1
   hy: number; hp: number; hr: number;
   al: Arm; ar: Arm; fl: Foot; fr: Foot; face: Face;
   stretch: number;
 };
 export const face = (f: Partial<Face> = {}): Face => ({ lx: 0, ly: 0, lid: 1, brow: 0, tilt: 0, smile: 0.3, open: 0, ...f });
 export const pose = (p: Partial<Pose> = {}): Pose => ({
-  x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, hip: 0, lean: 0, twist: 0, side: 0, hy: 0, hp: 0, hr: 0,
+  x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, hip: 0, lean: 0, twist: 0, side: 0, sx: 0, hyaw: 0, br: 0, hy: 0, hp: 0, hr: 0,
   al: { abd: 0.12, sw: 0, el: 0.18 }, ar: { abd: 0.12, sw: 0, el: 0.18 },
   fl: { z: 0, y: 0, p: 0 }, fr: { z: 0, y: 0, p: 0 }, face: face(), stretch: 1, ...p,
 });
@@ -89,9 +95,12 @@ const grp = (parent: THREE.Object3D, x = 0, y = 0, z = 0) => {
 const THIGH = 0.35;
 const SHIN = 0.34;
 const ANKLE = 0.15;
+export const BALL = 0.17; // where the shoe bends, ahead of the ankle
+export const HEEL = -0.15;
 const HIP = ANKLE + (THIGH + SHIN) * 0.992;
 
 const buildHair = (head: THREE.Group, l: Look) => {
+  const top = grp(head, 0, 0.44, 0);
   const c = l.hairColor;
   const side = (h = 0.17) => {
     for (const s of [-1, 1]) block(head, 0.05, h, 0.13, c, s * 0.232, 0.33, 0.055, 0.02);
@@ -106,23 +115,23 @@ const buildHair = (head: THREE.Group, l: Look) => {
       [-0.16, 0.56, -0.08, 0.15, -0.3], [0.0, 0.6, -0.07, 0.15, 0.2], [0.1, 0.55, -0.17, 0.14, 0.1], [-0.08, 0.54, -0.18, 0.14, -0.2],
       [-0.23, 0.44, -0.08, 0.12, 0.1], [0.23, 0.44, -0.08, 0.12, -0.1],
     ];
-    for (const [x, y, z, s, r] of spots) block(head, s, s, s, c, x, y, z, 0.038).rotation.set(r, r * 1.3, r * 0.8);
+    for (const [x, y, z, s, r] of spots) block(top, s, s, s, c, x, y - 0.44, z, 0.038).rotation.set(r, r * 1.3, r * 0.8);
   } else if (l.hair === 'spikes') {
     block(head, 0.49, 0.12, 0.45, c, 0, 0.465, 0, 0.05);
     back(); side(0.2);
     for (let i = 0; i < 9; i++) {
       const a = (i / 8 - 0.5) * 2;
       const m = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.24 - Math.abs(a) * 0.07, 6), mat(c));
-      m.position.set(a * 0.19, 0.6 - Math.abs(a) * 0.04, i % 2 ? 0.08 : -0.06);
+      m.position.set(a * 0.19, 0.16 - Math.abs(a) * 0.04, i % 2 ? 0.08 : -0.06);
       m.rotation.set(i % 2 ? 0.2 : -0.2, 0, -a * 0.6);
       m.castShadow = true;
-      head.add(m);
+      top.add(m);
     }
   } else if (l.hair === 'granny' || l.hair === 'bun') {
     block(head, 0.49, 0.13, 0.45, c, 0, 0.47, 0, 0.06);
     block(head, 0.43, 0.08, 0.08, c, 0, 0.44, 0.2, 0.038);
     back(0.32); side(0.2);
-    ball(head, 0.115, c, 0, 0.6, l.hair === 'granny' ? -0.05 : -0.1);
+    ball(top, 0.115, c, 0, 0.16, l.hair === 'granny' ? -0.05 : -0.1);
   } else if (l.hair === 'cap') {
     block(head, 0.49, 0.17, 0.46, c, 0, 0.485, -0.005, 0.07);
     block(head, 0.4, 0.035, 0.24, c, 0, 0.43, 0.3, 0.017).rotation.x = 0.12;
@@ -142,10 +151,12 @@ const buildHair = (head: THREE.Group, l: Look) => {
     block(head, 0.42, 0.1, 0.14, c, 0.04, 0.5, 0.17, 0.045).rotation.z = 0.12;
     back(); side(0.2);
   }
+  return top;
 };
 
 const drawFace = (g: CanvasRenderingContext2D, f: Face, l: Look) => {
   const S = 256;
+  g.setTransform(2, 0, 0, 2, 0, 0);
   g.clearRect(0, 0, S, S);
   g.lineCap = 'round';
   const dark = '#17130F';
@@ -203,6 +214,8 @@ const drawFace = (g: CanvasRenderingContext2D, f: Face, l: Look) => {
     g.ellipse(S / 2, my + 5 + 20 * f.open, 14, 11, 0, 0, Math.PI * 2);
     g.fillStyle = '#E86A6A';
     g.fill();
+    g.fillStyle = '#FFFFFF';
+    g.fillRect(S / 2 - 30, my - 30, 60, 30 - 5 - 21 * f.open + 6 + 5 * f.open);
     g.restore();
   } else {
     g.beginPath();
@@ -224,11 +237,16 @@ export const buildCharacter = (key: string) => {
   block(pelvis, 0.47, 0.2, 0.28, l.bottom, 0, 0.05, 0, 0.06);
   const torso = grp(pelvis, 0, 0.13, 0);
   block(torso, 0.5, 0.12, 0.3, l.top, 0, 0.06, 0, 0.05);
-  block(torso, 0.53, 0.42, 0.31, l.top, 0, 0.31, 0, 0.08);
+  const chest = block(torso, 0.53, 0.42, 0.31, l.top, 0, 0.31, 0, 0.08);
+  const strings: THREE.Group[] = [];
   if (l.hoodie) {
     block(torso, 0.4, 0.12, 0.13, l.top, 0, 0.5, -0.14, 0.06);
     block(torso, 0.32, 0.11, 0.03, '#0F8F90', 0, 0.17, 0.155, 0.014);
-    for (const s of [-1, 1]) block(torso, 0.016, 0.16, 0.014, '#FFFFFF', s * 0.055, 0.4, 0.158, 0.006);
+    for (const s of [-1, 1]) {
+      const st = grp(torso, s * 0.055, 0.48, 0.166);
+      block(st, 0.016, 0.16, 0.014, '#FFFFFF', 0, -0.08, 0, 0.006);
+      strings.push(st);
+    }
   }
   if (l.stripe) block(torso, 0.538, 0.035, 0.318, '#FFFFFF', 0, 0.4, 0, 0.015);
   if (l.chain) {
@@ -246,13 +264,13 @@ export const buildCharacter = (key: string) => {
   block(head, 0.45, 0.46, 0.41, l.skin, 0, 0.26, 0, 0.095);
   block(head, 0.055, 0.05, 0.05, l.skin, 0, 0.225, 0.21, 0.02);
   for (const s of [-1, 1]) block(head, 0.04, 0.1, 0.08, l.skin, s * 0.235, 0.24, -0.03, 0.018);
-  buildHair(head, l);
+  const hair = buildHair(head, l);
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 256;
+  canvas.width = canvas.height = 512;
   const g2 = canvas.getContext('2d')!;
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
+  tex.anisotropy = 8;
   const fm = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.4), new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 1, envMapIntensity: 0.6, polygonOffset: true, polygonOffsetFactor: -2 }));
   fm.position.set(0, 0.265, 0.2065);
   head.add(fm);
@@ -282,55 +300,79 @@ export const buildCharacter = (key: string) => {
   };
   const leg = (s: number) => {
     const th = grp(hips, s * 0.125, 0, 0);
+    th.rotation.order = 'ZXY';
     block(th, 0.215, THIGH - 0.02, 0.235, l.bottom, 0, -THIGH / 2 + 0.01, 0, 0.06);
     const kn = grp(th, 0, -THIGH, 0);
     const lower = l.shorts ? l.skin : l.bottom;
     ball(kn, 0.088, lower);
     block(kn, 0.175, SHIN, 0.19, lower, 0, -SHIN / 2, 0, 0.055);
     const an = grp(kn, 0, -SHIN, 0);
+    const to = grp(an, 0, -ANKLE, BALL);
     if (l.slippers) {
-      block(an, 0.235, 0.05, 0.43, '#F3EFE8', 0, -0.125, 0.065, 0.022);
-      block(an, 0.225, 0.045, 0.41, l.shoe, 0, -0.085, 0.065, 0.02);
-      block(an, 0.23, 0.12, 0.25, l.shoe, 0, -0.03, 0.14, 0.055);
-      ball(an, 0.052, '#FFBE6B', 0, 0.04, 0.17);
+      block(an, 0.235, 0.05, 0.345, '#F3EFE8', 0, -0.125, 0.022, 0.022);
+      block(to, 0.235, 0.05, 0.15, '#F3EFE8', 0, 0.025, 0.06, 0.022);
+      block(an, 0.225, 0.045, 0.33, l.shoe, 0, -0.085, 0.022, 0.02);
+      block(an, 0.23, 0.12, 0.17, l.shoe, 0, -0.03, 0.1, 0.055);
+      block(to, 0.226, 0.1, 0.155, l.shoe, 0, 0.09, 0.045, 0.045);
+      ball(an, 0.052, '#FFBE6B', 0, 0.04, 0.13);
     } else {
-      block(an, 0.24, 0.065, 0.46, '#FAFAFA', 0, -0.117, 0.075, 0.03);
-      block(an, 0.225, 0.13, 0.42, l.shoe, 0, -0.045, 0.06, 0.06);
-      for (let i = 0; i < 3; i++) block(an, 0.12, 0.014, 0.022, '#FAFAFA', 0, 0.022 - i * 0.004, 0.1 + i * 0.05, 0.006);
+      block(an, 0.24, 0.065, 0.36, '#FAFAFA', 0, -0.117, 0.02, 0.03);
+      block(to, 0.24, 0.065, 0.165, '#FAFAFA', 0, 0.033, 0.055, 0.03);
+      block(an, 0.225, 0.13, 0.34, l.shoe, 0, -0.045, 0.02, 0.06);
+      block(to, 0.222, 0.11, 0.17, l.shoe, 0, 0.095, 0.035, 0.05);
+      for (let i = 0; i < 3; i++) block(an, 0.12, 0.014, 0.022, '#FAFAFA', 0, 0.022 - i * 0.004, 0.05 + i * 0.045, 0.006);
     }
-    return { th, kn, an };
+    return { th, kn, an, to };
   };
   // the rig's own left is +x (it faces +z)
   const L = arm(1), R = arm(-1), LL = leg(1), LR = leg(-1);
   root.scale.setScalar(l.scale ?? 1);
 
-  const solve = (j: ReturnType<typeof leg>, f: Foot, hip: number, s: number) => {
-    // the foot turns about the ankle; raise the ankle so the pitched sole's toe or heel stays on its height
-    const lift = f.p > 0 ? 0.29 * Math.sin(f.p) - ANKLE * (1 - Math.cos(f.p)) : 0.15 * Math.sin(-f.p) - ANKLE * (1 - Math.cos(f.p));
-    const dy = ANKLE + f.y + lift - (HIP + hip);
-    const d = Math.min(THIGH + SHIN - 0.0015, Math.max(0.24, Math.hypot(f.z, dy)));
-    const phi = Math.atan2(f.z, -dy);
+  const q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
+  let miss = 0;
+  const solve = (j: ReturnType<typeof leg>, f: Foot, p: Pose, s: number) => {
+    // roll the sole about whichever edge is on the ground, so that edge never slides
+    const c = Math.cos(f.p), n = Math.sin(f.p), piv = f.p > 0 ? BALL : HEEL;
+    v.set(s * (0.125 + (f.x ?? 0.015)) - p.sx, f.y + ANKLE * c + piv * n - (HIP + p.hip), f.z + piv + ANKLE * n - piv * c);
+    v.applyAxisAngle(Y, -p.hyaw);
+    const dx = v.x - s * 0.125, down = Math.hypot(dx, v.y), th = Math.atan2(dx, -v.y);
+    const want = Math.hypot(v.z, down);
+    const d = Math.min(THIGH + SHIN - 0.0015, Math.max(0.24, want));
+    miss = Math.max(miss, want - d);
+    const phi = Math.atan2(v.z, down);
     const a = Math.acos((THIGH ** 2 + d * d - SHIN ** 2) / (2 * THIGH * d));
     const k = Math.PI - Math.acos((THIGH ** 2 + SHIN ** 2 - d * d) / (2 * THIGH * SHIN));
-    j.th.rotation.set(-(phi + a), 0, s * (f.x ?? 0.03));
+    j.th.rotation.set(-(phi + a), 0, th);
     j.kn.rotation.x = k;
-    j.an.rotation.x = f.p - k + phi + a;
+    // the shoe keeps its own angle in the world, whatever the leg above it does
+    q1.setFromEuler(e.set(k - phi - a, 0, th, 'ZXY')).invert();
+    j.an.quaternion.copy(q1.multiply(q2.setFromEuler(e.set(f.p, -p.hyaw, 0, 'YXZ'))));
+    // near the ground the toe bends as much as it must to stay out of it
+    j.to.rotation.x = -Math.max(f.toe ?? 0, f.p - Math.asin(Math.min(1, Math.max(0, p.y + f.y) / 0.14)));
   };
   let last = '';
-  const applyPose = (p: Pose) => {
+  const applyPose = (p: Pose, g: Drag = { v: 0, f: 0 }) => {
+    miss = 0;
     root.position.set(p.x, p.y, p.z);
     root.rotation.set(p.pitch, p.yaw, p.roll, 'YXZ');
     body.scale.set(1 / Math.sqrt(p.stretch), p.stretch, 1 / Math.sqrt(p.stretch));
-    hips.position.y = HIP + p.hip;
+    hips.position.set(p.sx, HIP + p.hip, 0);
+    hips.rotation.y = p.hyaw;
+    chest.scale.set(1 + 0.012 * p.br, 1 + 0.01 * p.br, 1 + 0.035 * p.br);
+    const dv = Math.max(-1, Math.min(1, g.v / 4)), df = Math.max(-1, Math.min(1, g.f / 5));
+    hair.scale.set(1 + 0.05 * dv, 1 - 0.2 * dv, 1 + 0.05 * dv);
+    hair.rotation.x = -0.16 * df;
+    strings.forEach((q, i) => q.rotation.set(-Math.max(0, 0.75 * -dv + 0.3 * Math.abs(df) + p.lean * 0.9), 0, 0.14 * p.twist + (i ? 0.03 : -0.03)));
     pelvis.rotation.set(p.lean * 0.35, -p.twist * 0.5, p.side * 0.5);
     torso.rotation.set(p.lean * 0.65, p.twist, p.side * 0.5);
+    torso.position.y = 0.13 + 0.006 * p.br;
     head.rotation.set(p.hp - p.lean * 0.7, p.hy - p.twist * 0.6, p.hr, 'YXZ');
     for (const [j, a, s] of [[L, p.al, 1], [R, p.ar, -1]] as const) {
       j.sh.rotation.set(-a.sw, 0, s * a.abd);
       j.el.rotation.set(-a.el, 0, s * (a.elz ?? 0));
     }
-    solve(LL, p.fl, p.hip, 1);
-    solve(LR, p.fr, p.hip, -1);
+    solve(LL, p.fl, p, 1);
+    solve(LR, p.fr, p, -1);
     const k = JSON.stringify(p.face);
     if (k !== last) {
       drawFace(g2, p.face, l);
@@ -339,7 +381,7 @@ export const buildCharacter = (key: string) => {
     }
   };
   applyPose(pose());
-  return { root, torso, hips, applyPose, look: l };
+  return { root, torso, hips, head, applyPose, look: l, joints: { L, R, LL, LR }, reach: () => miss };
 };
 
 // ---- jetpacks ------------------------------------------------------------------------------------------------------

@@ -1,4 +1,4 @@
-// "In this town, everyone has a jetpack": a 10-second motion test at 60 fps.
+// "In this town, everyone has a jetpack": 17.5 seconds at 60 fps.
 import React, { useLayoutEffect, useRef } from 'react';
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
 import * as THREE from 'three';
@@ -36,14 +36,15 @@ const Town: React.FC<{ t: number; blur?: number; cast?: boolean }> = ({ t, blur 
 type Cap = { a: number; b: number; y: number; words: string; big?: boolean; x?: number };
 const Y = '*';
 const CAPS: Cap[] = [
-  { a: 0.12, b: 0.95, y: 1300, words: 'IN THIS TOWN' },
-  { a: 0.95, b: 2.5, y: 1300, words: 'EVERYONE HAS|A *JETPACK.' },
-  { a: 3.3, b: 4.1, y: 1390, words: '*EXCEPT *ME.' },
-  { a: 4.2, b: 5.5, y: 1390, words: 'I HAD TWO *ARMS.' },
-  { a: 5.6, b: 6.45, y: 1390, words: 'SO I *TRAINED.' },
-  { a: 6.55, b: 7.05, y: 235, words: '*HUSS!', big: true, x: -150 },
-  { a: 7.05, b: 7.6, y: 265, words: '*HUSS!', big: true, x: 150 },
-  { a: 8.02, b: 8.75, y: 1440, words: '*HUSS!', big: true },
+  { a: 0.1, b: 0.9, y: 1450, words: 'IN THIS TOWN' },
+  { a: 0.9, b: 2.4, y: 1450, words: 'EVERYONE HAS|A *JETPACK.' },
+  { a: 5.15, b: 6.2, y: 1400, words: '*EXCEPT *ME.' },
+  { a: 6.3, b: 7.75, y: 1400, words: 'I HAD TWO *ARMS.' },
+  { a: 7.85, b: 8.7, y: 1400, words: 'SO I *TRAINED.' },
+  { a: 8.75, b: 9.17, y: 235, words: '*HUSS!', big: true, x: -150 },
+  { a: 9.17, b: 9.85, y: 265, words: '*HUSS!', big: true, x: 150 },
+  { a: 11.38, b: 11.95, y: 1440, words: '*HUSS!', big: true },
+  { a: 13.58, b: 14.35, y: 1440, words: '*HUSS!', big: true },
 ];
 const Captions: React.FC<{ t: number }> = ({ t }) => (
   <>
@@ -65,12 +66,12 @@ const Captions: React.FC<{ t: number }> = ({ t }) => (
 );
 
 export const FPS = 60;
-export const duration = 600;
+export const duration = 1050;
 export const Film: React.FC = () => {
   const t = useCurrentFrame() / FPS;
   return (
     <AbsoluteFill style={{ background: '#6DB8EE' }}>
-      <Town t={t}  />
+      <Town t={t} />
       <Captions t={t} />
     </AbsoluteFill>
   );

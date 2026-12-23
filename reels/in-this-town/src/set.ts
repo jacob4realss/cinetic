@@ -125,6 +125,22 @@ export const buildYard = () => {
   }, 14, 14));
   for (let i = 0; i < 74; i++) block(g, 0.2, 1.15, 0.07, '#FAF7F0', -14 + i * 0.4, 0.58, -2.2, 0.03);
   for (const y of [0.35, 0.82]) block(g, 30, 0.12, 0.05, '#EFEBE2', 0.6, y, -2.27, 0.02);
+  // tufts break up the flat lawn
+  const blade = new THREE.InstancedMesh(new THREE.ConeGeometry(0.028, 0.17, 4), new THREE.MeshLambertMaterial({ color: '#4FAE4B' }), 1100);
+  const o = new THREE.Object3D();
+  for (let i = 0; i < 1100; i++) {
+    const a = Math.floor(i / 4), q = rnd(a * 97 + 13);
+    q();
+    o.position.set(-9 + q() * 18 + (i % 4) * 0.035, 0.07, -2 + q() * 5.5 + ((i * 7) % 4) * 0.02);
+    o.rotation.set((i % 3) * 0.16 - 0.16, i, (i % 4) * 0.22 - 0.33);
+    o.scale.setScalar(0.7 + q() * 0.6);
+    o.updateMatrix();
+    blade.setMatrixAt(i, o.matrix);
+  }
+  blade.receiveShadow = true;
+  g.add(blade);
+  // a second row of roofs, for when the camera goes up
+  ['#F3BC2C', '#6FB1F0', '#F27F92', '#7CCB72', '#B78BEA', '#F3BC2C', '#6FB1F0'].forEach((c, i) => house(g, -19 + i * 6.3, -13 - (i % 2) * 1.2, 4.8, 3.2 + (i % 3) * 0.5, c, i % 2 ? '#8E3B2C' : '#46618C'));
   const cs = ['#6FB1F0', '#F27F92', '#B78BEA', '#F3BC2C', '#7CCB72', '#F27F92'];
   cs.forEach((c, i) => house(g, -13 + i * 5.7, -4.4 - (i % 2) * 0.6, 4.6, 3 + (i % 3) * 0.35, c));
   tree(g, -4.4, -3.1, 1.05); tree(g, 7.3, -3.2, 1.2);
