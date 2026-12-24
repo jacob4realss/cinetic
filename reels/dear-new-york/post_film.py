@@ -19,8 +19,10 @@ def chunks(i):
     if len(out) > 1 and len(out[-1]) == 1 and len(w[out[-1][0]]) < 5 and w[out[-2][-1]][-1] not in '.?!,': out[-2:] = [out[-2][:-1], out[-2][-1:]+out[-1]]
     return [(' '.join(w[k] for k in c), T[c[0]][0], T[c[-1]][1]) for c in out if c]
 for i, (n, _, t0) in LINES.items():
+    if i not in C: print('MISSING VOICE', i); continue
     q = chunks(i); end = (SHOTS[n][0]/FPS+SHOTS[n][1])
     for k, (s, u, v) in enumerate(q): b = t0+q[k+1][1]-.02 if k+1 < len(q) and q[k+1][1]-v < .5 else t0+v+.22; CAP.append((t0+max(0, u)-.03, min(b, end-.02), text(s, 84, COL[C[i]['who']], CY)))
+F0, F1 = [int(x) for x in os.environ.get('PART', f'0,{N}').split(',')]
 title = text('Dear New York', 142, (255, 244, 220, 255), 330, 11); TT = LINES['102'][2]+d('102')+.55; TE = SHOTS['1a'][1]
 NIGHT = [(SHOTS['2a'][0]/FPS, (SHOTS['2e'][0]+1)/FPS+SHOTS['2e'][1])]
 def over(img, spr, sc, al, cy):
@@ -44,5 +46,5 @@ from multiprocessing import Pool
 if __name__ == '__main__':
     p = subprocess.Popen(f'ffmpeg -y -loglevel error -f rawvideo -pix_fmt bgr24 -s {W}x{H} -r {FPS} -i - -i {sys.argv[2]} -c:v libx264 -preset slow -crf 18 -maxrate 9M -bufsize 18M -g 60 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -vf scale=out_color_matrix=bt709:out_range=tv -c:a aac -b:a 192k -ar 48000 -movflags +faststart -shortest {sys.argv[3]}', shell=True, stdin=subprocess.PIPE)
     with Pool(4) as q:
-        for im in q.imap(frame, range(N), chunksize=4): p.stdin.write(im.tobytes())
+        for im in q.imap(frame, range(F0, F1), chunksize=4): p.stdin.write(im.tobytes())
     p.stdin.close(); p.wait()

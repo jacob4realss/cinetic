@@ -63,3 +63,76 @@ def neighbor():
     lo = [np.array([on(V(sx*.165, -.075+.03*i, .055)), on(V(sx*.172, -.085+.03*i, .02))+V(sx*.012, -.012, 0), on(V(sx*.17, -.07+.03*i, .0))+V(sx*.018, -.016, -.06), on(V(sx*.17, -.07+.03*i, .0))+V(sx*.006, -.022, -.115-.02*i)]) for sx in (-1, 1) for i in range(2)]; strands('ne_loose', clear(clumps(lo, 60, .008, 3, .0012)), .0007, h.hm, h.root)
     shell_hair(h, '1c100c', lambda P: -(P[:, 2]-.112+.50*(P[:, 1]+.02)), .970)
     b = Body(h, kid=True, cloth='8c7ab0', pants='3c4a66', skin='a06a48'); return h, b
+def worn(b, short=False):
+    """Great-grandfather's coat, worn over the hoodie: two sizes too big, open at the front."""
+    from walter import follow
+    from body import J0
+    X2 = lambda P: np.c_[abs(P[:, 0]), P[:, 1:]]; sh, el, wr = [V(*J0[k]) for k in ('sh', 'el', 'wr')]; u = (wr-el)/np.linalg.norm(wr-el); zb = -.99 if short else -1.36; LS = np.linalg.norm(wr-el)+.022
+    def shape(P, g):
+        X = X2(P); z = P[:, 2]; k = np.clip(-(z+.72)/.6, 0, 1); q = P.copy(); q[:, 0] /= 1+.22*k; q[:, 1] = (q[:, 1]-.03)/(1+.25*k)+.03
+        d = U(.09, ell(q, (0, .035, -.52), (.200+g, .148+g, .215+g)), cap(q*V(1, 1.22, 1), (0, .034, -.66), (0, .034, -1.5), .190+g, .205+g)); d = U(.06, d, path(X, [(.06, .045, -.400), sh+V(.012, 0, .004), el, wr+u*.018], [.088+g, .104+g, .096+g, .086+g], .03)); return d
+    def f(P):
+        X = X2(P); z = P[:, 2]; a = np.arctan2(P[:, 0], -(P[:, 1]-.02)); t_ = (X-el)@u
+        d = shape(P, 0)+.010*np.sin(a*7+1.2*noise3(P, 3, 2))*np.clip(-(z+.80)*3, 0, 1)*(X[:, 0] < .30)+.007*np.exp(-((t_-.02)/.09)**2)*np.sin(t_*95+2*noise3(X, 8, 3))*(X[:, 0] > .2)+.004*noise3(P, 12, 4)
+        d = np.maximum(d, -shape(P, -.024)); d = np.maximum(d, -(z-zb)); op = np.maximum(abs(P[:, 0])-(.040+.085*np.clip((z+.80)/.36, 0, 1)), P[:, 1]-.0); d = sub(.010, d, op); d = sub(.012, d, cap(P, (0, .030, -.40), (0, .02, -.10), .118, .135)); d = np.maximum(d, np.where(X[:, 0] > (el[0]+wr[0])/2-.04, t_-LS, -1))
+        x = abs(P[:, 0]); s_ = np.clip((z+.80)/.36, 0, 1); inn = .040+.085*s_; q = np.maximum(np.maximum(x-inn-.012-.060*np.minimum(s_/.8, 1)**.9, inn-x-.004), np.maximum(-z-.80, np.maximum(z+.40, P[:, 1]+.02))); d = U(.003, d, np.maximum(d-.0075, q))
+        return U(.012, d, np.maximum(ring(P, (0, .050, -.375), .140, .020, (1, .94, 1.9), (22, 0, 0)), -(P[:, 1]-.015)))
+    m = mat('worn', vcol=True, rough=.95, sheen=.5, bump=[(330, .35, .003, (1, 1, 1)), (60, .3, .006, (1, 1, .35)), (9, .3, .02, (1, 1, .5))])
+    o = sculpt('worn'+('s' if short else ''), f, (-.70, -.28, zb-.03), (.70, .36, -.27), .0085, m, 1); P = verts(o); x = abs(P[:, 0]); z = P[:, 2]; s_ = np.clip((z+.80)/.36, 0, 1); inn = .040+.085*s_
+    lp = region(np.max([x-inn-.013-.060*np.minimum(s_/.8, 1)**.9, -z-.80, P[:, 1]+.02, x-.24], 0)); co = region(np.hypot(np.hypot(P[:, 0], (P[:, 1]-.05)/.94)-.140, (z+.375+.40*(P[:, 1]-.05))/1.9)-.030); k = np.maximum(lp, co)[:, None]
+    lin = region(shape(P, -.024)-.006)[:, None]*(1-co[:, None]); c = V(*srgb('6a5238'))*(1+.06*noise3(P, 15, 6))[:, None]; c = c*(1-k)+V(*srgb('3d2c1e'))*k; c = c*(1-lin)+V(*srgb('7a2e2a'))*lin; paint(o, c)
+    w = follow(o, b.garments[0], b.arm); n = [g.name for g in b.garments[0].vertex_groups]; cs = w.modifiers.new('cs', 'CORRECTIVE_SMOOTH'); cs.iterations = 20; cs.factor = .5
+    br = mat('coatb', 'b08a4a', .35, metal=.8)
+    for x0 in (.095,):
+        for z0 in (-.70, -.80, -.90):
+            hit, l_, n_, _ = o_ray(w, x0+.02, z0)
+            if hit: bpy.ops.mesh.primitive_uv_sphere_add(radius=.0165, location=(x0+.02, l_[1]-.003, z0)); q = bpy.context.object; q.scale = (1, .42, 1); bpy.ops.object.shade_smooth(); q.data.materials.append(br); b.attach[q] = ('spine', np.linalg.inv(b.rest['spine'])@np.array(q.matrix_basis))
+    return w
+def o_ray(o, x, z): return o.ray_cast(Vector((x, -1, z)), Vector((0, 1, 0)))
+
+def crown(W):
+    """Walter without his cap: the same hair as Milo's. Returns (cap on, cap off) object lists; the cap itself is W.cap."""
+    from people import milo_hair
+    a = [o for o in bpy.data.objects if o.name.startswith('w_hair')]; n0 = set(bpy.data.objects); milo_hair(W.h); new = [o for o in bpy.data.objects if o not in n0]
+    c = next(o for o in bpy.data.objects if o.name.startswith('w_cap')); k = next(o for o in bpy.data.objects if o.name.startswith('w_btn')); k.parent = c; k.location = (0, 0, 0); k.rotation_euler = (0, 0, 0); k.matrix_parent_inverse = Matrix(); W.cap = c
+    def show(on, f):
+        for L, h in ((a, not on), (new, on)):
+            for o in L: o.hide_render = h; o.keyframe_insert('hide_render', frame=f)
+    W.show = show; return W
+def cap_at(W, p=(0, 0, 0), r=(0, 0, 0), f=None):
+    W.cap.location = V(0, 0, .022)+V(*p); W.cap.rotation_euler = (math.radians(-5+r[0]), math.radians(r[1]), math.radians(r[2])); [W.cap.keyframe_insert(q, frame=f) for q in ('location', 'rotation_euler')]
+def truck():
+    """A 1920 delivery truck, nose towards -Y. Returns the empty that drives it."""
+    from sets import bx
+    e = bpy.data.objects.new('truck', None); bpy.context.scene.collection.objects.link(e); n0 = set(bpy.data.objects); red = mat('trk', '7d2320', .3, coat=.7); blk = mat('trkb', '15161a', .3, coat=.6); ms = mat('trkm', 'b9a06a', .25, metal=1); gl = mat('trkg', '20242c', .05, coat=1); hl = mat('trkh', 'fff1cc', .2, emis=('ffe9b0', 26)); wd = mat('trkw', '6d4a2c', .6)
+    bx((0, .35, .98), (.44, .62, .34), red, .12); bx((0, -.29, .98), (.36, .05, .38), ms, .06); [bx((x, -.345, .98), (.012, .012, .32), blk, .004) for x in np.linspace(-.28, .28, 9)]; bx((0, 1.35, 1.45), (.74, .50, .74), red, .14); bx((0, .84, 1.68), (.60, .02, .32), gl, .03); bx((0, 3.0, 1.75), (.92, 1.25, .98), wd, .06); bx((0, 1.2, 2.24), (.80, .68, .05), blk, .04); bx((0, -.42, .52), (.86, .06, .09), ms, .04)
+    for sx in (-1, 1):
+        o = sculpt('trf', lambda P: np.maximum(cap(P*V(1, 1, 1), (sx*.66-.16, .10, .55), (sx*.66+.16, .10, .55), .52)*1.0, -np.min([P[:, 2]-.62, cap(P, (sx*.66-.3, .10, .50), (sx*.66+.3, .10, .50), .44)*-1+9], 0)), (sx*.66-.6, -.6, .5), (sx*.66+.6, .8, 1.2), .03, blk, 2)
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=.165, location=(sx*.52, -.30, 1.10)); bpy.ops.object.shade_smooth(); bpy.context.object.scale = (1, .6, 1); bpy.context.object.data.materials.append(hl)
+        for y in (.10, 2.9): bpy.ops.mesh.primitive_torus_add(major_radius=.40, minor_radius=.10, location=(sx*.72, y, .50), rotation=(0, math.pi/2, 0)); bpy.ops.object.shade_smooth(); bpy.context.object.data.materials.append(mat('tire', '1c1a18', .9)); bx((sx*.72, y, .50), (.05, .26, .26), wd, .05)
+        L = light('SPOT', (sx*.52, -.45, 1.10), 900, 'ffe6b0', .12, target=(sx*.52, -6, .5)); L.data.spot_size = math.radians(70); L.data.spot_blend = .8
+    for o in set(bpy.data.objects)-n0:
+        if o.parent is None: o.parent = e
+    return e
+def dusk():
+    """New York after the sun: violet sky, warm windows, lit lamps."""
+    T = bpy.context.scene.world.node_tree; e = next(n for n in T.nodes if n.type == 'VALTORGB').color_ramp.elements
+    for x, c in zip(e, ('ff9a5c', 'e98a7a', '8d6aa6', '2c3a78')): x.color = (*srgb(c), 1)
+    T.nodes['Background'].inputs[1].default_value = .42
+    for n, v in (('glass', 1.7), ('globe', 9), ('lampc', 5), ('trainw', 3.5), ('fwin', 0)):
+        m = bpy.data.materials.get(n)
+        if m and v: m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = v
+    for o in list(bpy.data.objects):
+        if o.type != 'LIGHT': continue
+        if o.data.type == 'SUN': o.data.energy = 1.1; o.data.color = srgb('ff9c66')
+        else: bpy.data.objects.remove(o)
+    light('AREA', (0, 3, 7), 260, '8f8be0', 6, target=(0, 9, .5))
+def dissolve(o):
+    """Turns a body part to starlight from the fingertips up. Returns set(q 0..1, frame)."""
+    m = o.data.materials[0].copy(); o.data.materials[0] = m; T = m.node_tree; N, L = T.nodes, T.links; out = next(n for n in N if n.type == 'OUTPUT_MATERIAL'); src = out.inputs[0].links[0].from_socket
+    tc = N.new('ShaderNodeTexCoord'); sp = N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Object'], sp.inputs[0]); nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 55; L.new(tc.outputs['Object'], nz.inputs[0])
+    def M(op, a, b): n = N.new('ShaderNodeMath'); n.operation = op; [L.new(x, n.inputs[i]) if hasattr(x, 'links') else setattr(n.inputs[i], 'default_value', x) for i, x in enumerate((a, b))]; return n.outputs[0]
+    v = N.new('ShaderNodeValue'); h = M('ADD', sp.outputs[2], M('MULTIPLY', M('SUBTRACT', nz.outputs[0], .5), .045)); d = M('SUBTRACT', h, v.outputs[0]); keep = M('GREATER_THAN', d, 0.); edge = M('LESS_THAN', d, .0075)
+    em = N.new('ShaderNodeEmission'); em.inputs[0].default_value = (*srgb('ffd89a'), 1); em.inputs[1].default_value = 9; tr = N.new('ShaderNodeBsdfTransparent'); m1 = N.new('ShaderNodeMixShader'); L.new(edge, m1.inputs[0]); L.new(src, m1.inputs[1]); L.new(em.outputs[0], m1.inputs[2]); m2 = N.new('ShaderNodeMixShader'); L.new(keep, m2.inputs[0]); L.new(tr.outputs[0], m2.inputs[1]); L.new(m1.outputs[0], m2.inputs[2]); L.new(m2.outputs[0], out.inputs[0])
+    def set_(q, f): v.outputs[0].default_value = -.215+.17*q; v.outputs[0].keyframe_insert('default_value', frame=f)
+    return set_

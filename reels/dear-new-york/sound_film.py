@@ -65,9 +65,14 @@ for x in np.arange(a+.6, z-.3, 1.19): put(fx, noise(.5, 500, 1500)[:len(t)]*np.s
 a, z = span('2a')[0], span('2e')[1]; room_tone(a, z); pad((45, 52, 57), a, z, .0045); blue(a+.15, LINES['206'][2]-.35, .8); bz = LINES['201'][2]+d('201')*.72
 for k in (0, .36): t = T(.26 if k == 0 else .16); put(fx, (np.sign(np.sin(2*np.pi*152*t))*.4+np.sin(2*np.pi*152*t))*np.minimum(1, t*80)*np.minimum(1, (t[-1]-t)*60), bz-.10+k, .085)
 put(fx, bell(1318, .8), bz+.02, .055); put(fx, bell(1760, .9), bz+.11, .045); e_ = LINES['206'][2]+d('206')+.35; put(mus, pluck(mid(45), 1.6, .5), e_, .16); put(mus, pluck(mid(64), 1.6, .6), e_+.02, .10)
+# ---------------------------------------------------------------- scene 4
+a, z = span('4a')[0], span('4c')[1]; TH_ = a+1.30; city(a, z); train(a+.2, 6.5, .035)
+put(fx, thud(46, .7, 8), TH_, .62); put(fx, noise(.22, 300, 2600)*np.exp(-T(.22)*18), TH_+.01, .16); put(fx, horn(), TH_+.95, .020, -.6); put(fx, horn(255), TH_+1.35, .018, -.6)
+rag(LINES['401'][2]+d('401')+.12, z, 0, .55)
 # ---------------------------------------------------------------- voices
 vo = np.zeros((N, 2)); far = vo.copy()
 for i, (n, _, t0) in LINES.items():
+    if i not in C: print('MISSING VOICE', i); continue
     c = C[i]; x, sr = sf.read('../tts/'+c['file']); x = resample_poly(x, SR//sr, 1)[int(c['s0']*SR):int(c['s1']*SR)].copy(); k = int(.012*SR); x[:k] *= np.linspace(0, 1, k); x[-4*k:] *= np.linspace(1, 0, 4*k); x = flt(x, 'highpass', 75)
     if c['who'] in 'MXN': x = x+.25*flt(x, 'bandpass', [2300, 5200])
     x = x/np.sqrt(np.mean(x[abs(x) > .02]**2))*.13; e = np.sqrt(flt(x*x, 'lowpass', 18).clip(1e-9)); x = x*(np.maximum(e, .05)/.13)**-.35*.9; put(vo, x, t0, dict(W=.95, N=1.0).get(c['who'], 1)); 

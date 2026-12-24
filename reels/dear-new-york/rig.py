@@ -16,6 +16,10 @@ class Shot:
         for kv in os.environ.get('OPT', '').split():
             k, v = kv.split('='); setattr(c_, k, type(getattr(c_, k))(float(v) if not isinstance(getattr(c_, k), str) else v))
         t0 = time.time(); n = 0
+        if os.environ.get('DBG'):
+            s.sc.frame_set(s.r0); dg = bpy.context.evaluated_depsgraph_get(); c = s.sc.camera; fr = [c.matrix_world @ v for v in c.data.view_frame(scene=s.sc)]
+            for v in np.linspace(.5, 1, 11):
+                p = fr[0].lerp(fr[3], .15).lerp(fr[1].lerp(fr[2], .15), v); o = c.matrix_world.translation; h = s.sc.ray_cast(dg, o, (p-o).normalized()); print('RAY', round(float(v), 2), h[4].name if h[0] else None, [round(x, 2) for x in h[1]])
         for f in range(s.r0, s.r1):
             if (f+s.f0) % step: continue
             p = f'{s.out}/f{f+s.f0:04d}.png'; k = p+'.busy'
