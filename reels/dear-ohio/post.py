@@ -29,6 +29,7 @@ for (ix, s) in grp:
     if ix[0] == 0: e = VO[1][3]+.64
     CAP.append((t0-.03, e+.12, text(s, 92 if who == 'M' else 104, (255, 250, 240, 255) if who == 'M' else (255, 206, 84, 255), CY)))
 CAP[0] = (CAP[0][0], 2.0, CAP[0][2]); CAP[3] = (CAP[3][0], CAP[4][0], CAP[3][2])
+CAP[2] = (CAP[2][0], CUT["B"][1]-.02, CAP[2][2])  # never hang over the cut to Walter
 title = text('Dear Ohio', 168, (255, 244, 220, 255), 1110, 11); TT = SOCKLAND+.50
 def over(img, spr, sc, al, cy):
     if al <= 0: return img
