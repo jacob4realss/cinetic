@@ -381,7 +381,7 @@ if NAME in ('6j', '6k', '6l', '6m', '6n', '6o'):      # a puddle, two people
         for i, o in enumerate(TE_):      # drops from his hair
             per = 1.3+.27*i; ph_ = ((t+T0_)/per+i*.37) % 1; hp = (b.Hm@np.r_[V((-.158, -.120, .124, .160, -.140)[i], (-.105, -.150, -.150, -.105, -.130)[i], .05), 1])[:3]; d = ph_*per; hold = .55; o.location = hp+V(0, -.012, -.02*min(d, hold)) if d < hold else hp+V(0, -.012, -.011-4.0*(d-hold)**2); s2 = .0062*min(1, d*3); o.scale = (s2, s2, s2*(1+min(1.4, max(0, d-hold)*9))); [o.keyframe_insert(p, frame=f) for p in ('location', 'scale')]
         u = float(K(t, (0, 0), (D, 1))); two = NAME in ('6j', '6o'); wl_ = NAME in ('6k', '6m')
-        cp, ct, ln, fo = (V(.26, -3.25+(.18 if NAME == '6j' else .42)*u, .92), V(.27, 0, .70), 45, V(.05, -.05, .9)) if two else (V(.30, -1.68+.08*u, .74), V(.62, 0, .66), 50, V(.62, -.08, .70)) if wl_ else (V(.10, -1.86+.12*u, .98), V(.0, 0, .87), 52, V(0, -.05, .93)); cp = cp+hand(t); setcam(cp, ct+hand(t, .7), ln, 2.8, f, focus=float(np.linalg.norm(cp-fo)))
+        cp, ct, ln, fo = (V(.26, -3.25+(.18 if NAME == '6j' else .42)*u, .92), V(.27, 0, .70), 45, V(.05, -.05, .9)) if two else (V(.42, -1.68+.08*u, .74), V(.70, 0, .66), 50, V(.62, -.08, .70)) if wl_ else (V(.10, -1.86+.12*u, .98), V(.0, 0, .87), 52, V(0, -.05, .93)); cp = cp+hand(t); setcam(cp, ct+hand(t, .7), ln, 2.8, f, focus=float(np.linalg.norm(cp-fo)))
 # ---------------------------------------------------------------- home
 def morning():
     warm_world('cfe0f2', .55)
@@ -395,8 +395,8 @@ def letter_png():
     I = Image.new('RGB', (900, 1160), (236, 221, 186)); d = ImageDraw.Draw(I); r = R0(8); fp = 'hand.ttf' if os.path.exists('hand.ttf') else 'font.ttf'; ft = lambda z: ImageFont.truetype(fp, z)
     for _ in range(26): x, y, q = r.randint(900), r.randint(1160), r.randint(20, 120); I.paste((228, 209, 168), (x, y, x+q, y+q//2)) if False else None
     ink = (52, 40, 66); d.text((90, 90), 'Dear New York,', font=ft(104), fill=ink)
-    for i, s in enumerate(('I had four kids.', 'I blame you.', '', 'I hope somebody\'s', 'eating with you.', 'If not, knock on a', 'door. Bring pie.')): d.text((90+r.randint(-6, 7), 270+i*98), s, font=ft(82), fill=ink)
-    d.text((560, 1000), 'Walter', font=ft(112), fill=ink); a = np.array(I).astype('f4'); h, w = a.shape[:2]; yy, xx = np.mgrid[0:h, 0:w]; e = np.minimum(np.minimum(xx, w-xx), np.minimum(yy, h-yy)); a *= (1-.16*np.exp(-e/45.))[..., None]; a *= (1-.10*np.exp(-(abs(yy-h/3)/5.)**2)-.10*np.exp(-(abs(yy-2*h/3)/5.)**2))[..., None]; return Image.fromarray(a.clip(0, 255).astype('u1'))
+    for i, s in enumerate(('I had four kids.', 'I blame you.', '', 'I hope somebody\'s', 'eating with you.', 'If not, knock on a', 'door. Bring pie.')): d.text((90+r.randint(-6, 7), 240+i*88), s, font=ft(80), fill=ink)
+    d.text((470, 930), 'Walter', font=ft(108), fill=ink); a = np.array(I).astype('f4'); h, w = a.shape[:2]; yy, xx = np.mgrid[0:h, 0:w]; e = np.minimum(np.minimum(xx, w-xx), np.minimum(yy, h-yy)); a *= (1-.16*np.exp(-e/45.))[..., None]; a *= (1-.10*np.exp(-(abs(yy-h/3)/5.)**2)-.10*np.exp(-(abs(yy-2*h/3)/5.)**2))[..., None]; return Image.fromarray(a.clip(0, 255).astype('u1'))
 def letter(w=.20, h=.258):
     """A folded sheet, slightly curled, written side towards -Y."""
     m = picture('letterm', letter_png(), 0, .85); n = 16; v = []; F = []; uv = []
@@ -428,7 +428,7 @@ if NAME in ('7a', '7b', '7c'):
         for k in PK: J[k] = J[k]*(1-pk)+PK[k]*pk
         for k in HO: J[k] = J[k]*(1-g)+HO[k]*g
         U1.update(haL=V(0, -.6, 1)*(1-g)+V(.55, -.5, .7)*g, haR=V(0, -.6, 1)*(1-g)+V(-.55, -.5, .7)*g); J = relen(J); cL, cR = J['hdL'], J['hdR']; mid2 = (cL+cR)/2*g+cL*(1-g)
-        lt.location = mid2+V(0, -.012, .070*g-.02*(1-g)); lt.rotation_euler = (rad(-26-10*lo)*g, rad(20*(1-g)), 0); sc_ = float(K(t, (1.15, .02), (1.75, 1))) if NAME == '7a' else 1; lt.scale = (sc_,)*3; [lt.keyframe_insert(p, frame=f) for p in ('location', 'rotation_euler', 'scale')]
+        lt.location = mid2+V(0, -.012, .090*g-.02*(1-g)); lt.rotation_euler = (rad(-26-10*lo)*g, rad(20*(1-g)), 0); sc_ = float(K(t, (1.15, .02), (1.75, 1))) if NAME == '7a' else 1; lt.scale = (sc_,)*3; [lt.keyframe_insert(p, frame=f) for p in ('location', 'rotation_euler', 'scale')]
         # reading means looking at the back of the page from our side: he holds it facing himself
         lt.rotation_euler = (rad(-26-10*lo)*g, 0, math.pi); lt.keyframe_insert('rotation_euler', frame=f)
         if NAME == '7a': hr = (float(K(t, (0, 15), (.55, -4), (.95, 14), (2.2, 13))), float(K(t, (0, 10), (.6, 1))), float(K(t, (0, -8), (.6, 0), (1.0, 12), (1.8, 0)))); fc_ = dict(up=float(K(t, (0, -20), (.22, -20), (.42, 38), (1.0, 26), (2.3, 34))), blink=blinks(t, .62, 1.75), look=K(t, (.45, (0, 0)), (.9, (10, -16)), (1.5, (6, -16)), (1.9, (0, -14))), brow=K(t, (0, (0, 0)), (.45, (.3, .3)), (1.8, (.1, .8))))
