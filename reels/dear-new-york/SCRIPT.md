@@ -1,4 +1,4 @@
-# DEAR OHIO: final script
+# DEAR NEW YORK: final script
 
 **Milo, 25.** Nothing impresses him. Low voice, few words, no hurry. He says the worst news of his life like he's reading a menu. He never plays a line as a joke, never raises his voice and never explains himself. That holds for the whole film, except one line in scene 6.
 
@@ -32,11 +32,11 @@
 **MILO:** Oh, good. A new problem.
 *We fall into his eye. Silence. THUD.*
 
-## 4. Main Street, 1920 (0:48 to 1:21)
-*Milo sits in the dirt. The whole town stares.*
+## 4. New York, 1920 (0:48 to 1:21)
+*Cobblestones, fire escapes, steam, an elevated train. Milo sits in the middle of the street. New Yorkers look at him, then keep walking.*
 
 **MILO:** Is this hell?
-**WALTER:** Nope! It's Ohio!
+**WALTER:** Nope! It's New York!
 **MILO:** Huh. That wasn't a no.
 *The bakery. He holds up his phone: No Service.*
 **MILO:** What's the Wi-Fi?
@@ -50,7 +50,7 @@
 *The piano stops. Every head turns.*
 **BARTENDER:** Son, that's been illegal since January.
 **MILO:** Cool. Who do I talk to?
-*A shadow falls over him. It has ears. The horse bites his hood and carries him out. His phone drops in the dirt.*
+*A shadow falls over him. It has ears. The horse bites his hood and carries him out. His phone drops on the cobblestones.*
 
 ## 5. The jail (1:21 to 1:47)
 *Milo on the bench. Beside him Walter, nine, finishing a pie.*
@@ -60,7 +60,11 @@
 **MILO:** Is that the evidence?
 **WALTER:** Not anymore.
 *Milo nods. Respect.*
-**WALTER:** What's it like, where you're from?
+**WALTER:** Where you from, mister?
+**MILO:** New York.
+**WALTER:** This is New York.
+**MILO:** Not yet.
+**WALTER:** So what's it like?
 **MILO:** You press a button. A stranger brings you dinner.
 **WALTER:** And you eat with him?
 **MILO:** No. We hide till he leaves.
@@ -90,7 +94,7 @@
 ## 7. Home (2:22 to 2:53)
 *Morning. The same couch. Still fired. Still single. In the coat pocket, a letter.*
 
-**NARRATOR:** Dear Ohio. I had four kids. I blame you.
+**NARRATOR:** Dear New York. I had four kids. I blame you.
 *Milo looks up. It has been Walter's voice the whole time.*
 **OLD WALTER (V.O.):** I hope somebody's eating with you. If not, knock on a door. Bring pie. Walter.
 *Milo looks at his cold pizza. Then at the door. The hallway. He knocks. A tired neighbor opens.*

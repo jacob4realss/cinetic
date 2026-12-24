@@ -1,4 +1,4 @@
-# Dear Ohio
+# Dear New York
 
 `SCRIPT.md` is the full script. This folder builds the 13-second test entirely in code: the characters, sets, acting,
 camera, lip-sync, music and effects. No paid service is used. `img/` holds the design references only.
@@ -22,4 +22,8 @@ Build:
 3. Final: `OPT="max_bounces=3 denoising_prefilter=FAST denoising_quality=BALANCED" python film.py A hq 720 7 1`
    (repeat for B, C, D). Finished frames are skipped, so a stopped render resumes.
    Expect close to two hours in total on 4 CPU cores.
-4. `python sound.py`, then `python post.py hq dear-ohio.mp4`.
+4. `python sound.py`, then `python post.py hq dear-new-york.mp4`.
+
+## Full film
+`plan.py` is the clock (shots and lines), `scenes.py <shot> out 720 7 1` renders one shot, `sound_film.py` makes the sound, `post_film.py` finishes and encodes. `nyc.py` is the 1920 New York street, `props.py` the small objects, `rig.py` the acting tools. Voices: `voice/genref.py`, then `voice/genvo.py`, then `voice/pick.py`.
+`film.py`, `timing.py`, `sound.py` and `post.py` are the earlier 13-second test.
