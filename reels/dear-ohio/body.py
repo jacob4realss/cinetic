@@ -1,5 +1,6 @@
 """Clothed body: one soft skinned mesh per garment, posed from joint positions. Head centre = origin at rest."""
 from people import *
+import os
 def noise3(P, f, seed):
     r = R0(seed); o = 0
     for i in range(7): k = r.randn(3)*f; o = o+np.sin(P@k+r.rand()*6.28)
@@ -16,6 +17,38 @@ BONES = [('spine', 'hip', 'chest'), ('chest_', 'chest', 'neck'), ('neck_', 'neck
 def frame_(a, b, up):
     y = b-a; y = y/np.linalg.norm(y); x = np.cross(y, up); x /= np.linalg.norm(x)+1e-9; z = np.cross(x, y); M = np.eye(4); M[:3, 0] = x; M[:3, 1] = y; M[:3, 2] = z; M[:3, 3] = a; return M
 FWD = V(0, -1, 0.001)
+def sneakers(n):
+    """A pair of chunky retro runners. Foot space: ankle at (.112, .045, -1.56), toe towards -Y, sole down."""
+    O = V(.112, .045, -1.56)
+    up = mat(n+'_shoe', '22384a', .82, sheen=.35, bump=[(520, .35, .002, (1, 1, 1))]); sd = mat(n+'_suede', 'd9d0be', .9, sheen=.4, bump=[(300, .2, .002, (1, 1, 1))])
+    mid = mat(n+'_midsole', 'eee8da', .55); gum = mat(n+'_gum', 'a8683a', .6, coat=.1); lace = mat(n+'_lace', 'f3eee2', .85, bump=[(600, .3, .002, (1, 1, 1))])
+    def plan(Q, g=0):      # footprint, seen from above
+        q = Q.copy(); q[:, 2] = 0; return U(.05, cap(q, (0, .030, 0), (.002, -.02, 0), .049+g, .046+g), cap(q, (.002, -.02, 0), (.008, -.120, 0), .046+g, .056+g))
+    def shell(Q): return U(.035, cap(Q, (0, .012, .075), (0, .012, -.01), .046, .050), ell(Q, (0, .022, -.020), (.050, .058, .046)), ell(Q, (.004, -.060, -.016), (.050, .085, .047)), ell(Q, (.008, -.122, -.026), (.055, .055, .038)))
+    def upper(P):
+        Q = P-O; d = np.maximum(shell(Q), -(Q[:, 2]+.050)); d = U(.008, d, ring(Q, (0, .012, .078), .045, .0125)); return sub(.008, d, cap(Q, (0, .012, .07), (0, .012, .2), .038))
+    def suede(P):      # toe cap, heel tab and a side stripe, a hair above the shell
+        Q = P-O; toe = Q[:, 1]+.112+.25*(Q[:, 2]+.03); heel = -(Q[:, 1]-.040-.10*(Q[:, 2]+.03)); st = abs(Q[:, 1]+.040+.55*(Q[:, 2]+.01))-.0095; st = np.maximum(st, Q[:, 2]-.022)
+        m = np.minimum(np.minimum(toe, heel), st); d = np.maximum(shell(Q)-.0042, m); return np.maximum(np.maximum(d, -(Q[:, 2]+.050)), np.maximum(Q[:, 2]-.066, -(shell(Q)+.006)))
+    def midsole(P):
+        Q = P-O; h = -.064+.010*np.clip(-(Q[:, 1]+.10)/.07, 0, 1)**2; zz = abs(Q[:, 2]-h)-.019; pl = plan(Q, .004)+.0018*np.cos((Q[:, 2]-h)*330); d = np.sqrt(np.maximum(pl+.011, 0)**2+np.maximum(zz+.011, 0)**2)-.011+np.minimum(np.maximum(pl, zz)+.011, 0); return d
+    def outsole(P):
+        Q = P-O; h = -.087+.010*np.clip(-(Q[:, 1]+.10)/.07, 0, 1)**2; pl = plan(Q, .001); d = np.maximum(pl, abs(Q[:, 2]-h)-.0085)
+        g = np.sin((Q[:, 1]-.35*abs(Q[:, 0]))*210); cut = np.maximum(np.maximum(-.0032*g-.0008, Q[:, 2]-h+.002), pl+.008); return np.maximum(d, -cut)
+    lo, hi = (.03, -.20, -1.68), (.20, .13, -1.44); F = []
+    for nm, f, st, m in (('up', upper, .0034, up), ('sd', suede, .0034, sd), ('mid', midsole, .0036, mid), ('gum', outsole, .0032, gum)):
+        o = sculpt(n+'_shoe_'+nm, f, lo, hi, st, m, 1); F.append((o, 'foL'))
+    def surf(x, y):
+        z = np.linspace(.10, -.05, 301); d = shell(np.c_[np.full(301, x), np.full(301, y), z]); return z[np.argmax(d < 0)]
+    for i in range(4):      # laces
+        y = -.052-.0145*i; w = .023+.0010*i; xs = np.linspace(-w, w, 7); F.append((tube(n+f'_lace{i}', [tuple(O+V(x, y+.004*np.sin(x*60), surf(x, y)+.0025)) for x in xs], [.0043]*7, lace, 8, 3), 'foL'))
+    for sg in (-1, 1):      # bow
+        z = surf(0, -.046)+.004; F.append((tube(n+f'_bow{sg}', [tuple(O+V(sg*x, -.046+dy, z+dz)) for x, dy, dz in ((0, 0, .002), (.018, .004, .010), (.036, -.006, -.002), (.032, -.016, -.010), (.014, -.006, .001), (0, 0, .002))], [.0036]*6, lace, 8, 4), 'foL'))
+        F.append((tube(n+f'_end{sg}', [tuple(O+V(sg*x, -.046+dy, z+dz)) for x, dy, dz in ((0, 0, .002), (.012, -.016, .001), (.022, -.034, -.010))], [.0034]*3, lace, 8, 3), 'foL'))
+    R = []
+    for o, _ in F:
+        c = o.copy(); c.data = o.data.copy(); c.name = o.name+'_R'; bpy.context.scene.collection.objects.link(c); c.data.transform(Matrix.Diagonal((-1, 1, 1, 1))) ; c.data.flip_normals() if c.type == 'MESH' else None; R.append((c, 'foR'))
+    return F+R
 class Body:
     def __init__(s, head, kid=False, cloth='d39a16', pants='6d6b6c', skin='dd9a76'):
         s.h = head; s.kid = kid; s.J = joints(J0); s.name = head.name; n = s.name
@@ -58,9 +91,7 @@ class Body:
             return d
         F = []
         if not kid:
-            sock = mat(n+'_sock', 'e9e4dc', .95, sheen=.4, bump=[(300, .3, .002, (1, 1, .3))]); fR = sculpt(n+'_foot', lambda P: foot(P, 1), (.03, -.18, -1.64), (.20, .13, -1.42), .0038, sm, 1); fL = sculpt(n+'_sock', lambda P: foot(P, 0), (.03, -.18, -1.64), (.20, .13, -1.42), .0045, sock, 1); F = [(fL, 'foL'), (fR, 'foR')]
-            s.bare = fR.copy(); s.bare.data = fR.data.copy(); s.bare.name = n+'_bareL'; bpy.context.scene.collection.objects.link(s.bare); s.bare.hide_render = True; s.sock = fL; F.append((s.bare, 'foL'))
-            Pm = verts(fR); Pm[:, 0] *= -1; fR.data.vertices.foreach_set('co', Pm.astype('f4').ravel()); fR.data.flip_normals()
+            F = sneakers(n)
         s.hands = []
         for k, sg in (('L', 1), ('R', -1)):
             def hand(P):
@@ -120,3 +151,21 @@ def place(o, M, frame=None):
     o['q'] = list(r); o.location = l; o.rotation_quaternion = r; o.scale = sc
     if frame is not None: o.keyframe_insert('location', frame=frame); o.keyframe_insert('rotation_quaternion', frame=frame)
 SIT = joints(dict(hip=(0, .06, .115), chest=(0, .10, .49), neck=(0, .070, .622), head=(0, .030, .897), sh=(.168, .09, .60), el=(.265, .21, .345), wr=(.262, .10, .10), hd=(.27, .0, .055), th=(.088, .04, .10), kn=(.155, -.255, .125), an=(.215, -.545, .075), ft=(.225, -.60, .215)))
+def phone(n='phone'):
+    """Milo's cracked phone: lit screen, 'No Service'. Origin at the centre, screen towards -Y."""
+    import cv2
+    h, w = 1200, 580; im = np.zeros((h, w, 3), 'f4'); im[:] = np.linspace(0, 1, h)[:, None, None]*V(.42, .10, .20)+V(.20, .06, .05)
+    from PIL import Image, ImageDraw, ImageFont
+    I = Image.fromarray((im[..., ::-1].clip(0, 1)*255).astype('u1')); D = ImageDraw.Draw(I); F_ = lambda z: ImageFont.truetype('font.ttf', z)
+    D.text((w/2, 200), '19:20', font=F_(170), fill='white', anchor='mm'); D.rounded_rectangle((36, 420, w-36, 640), 44, fill=(245, 240, 232)); D.text((w/2, 530), 'No Service', font=F_(92), fill=(30, 26, 40), anchor='mm'); D.text((w/2, 1080), '1%', font=F_(96), fill=(255, 92, 80), anchor='mm')
+    r = np.random.RandomState(4); c = V(430, 860)
+    for a in np.linspace(0, 6.28, 11)[:-1]:
+        p = c.copy(); a += r.rand()*.4
+        for _ in range(9): q = p+V(math.cos(a), math.sin(a))*(30+50*r.rand()); D.line((*p, *q), fill=(225, 232, 245), width=5); p = q; a += r.randn()*.32
+    I.save(f'/tmp/{n}_{os.getpid()}.png'); im = bpy.data.images.load(f'/tmp/{n}_{os.getpid()}.png'); im.pack()
+    m = bpy.data.materials.new(n+'_scr'); m.use_nodes = True; N = m.node_tree; B = N.nodes['Principled BSDF']; T = N.nodes.new('ShaderNodeTexImage'); T.image = im; N.links.new(T.outputs[0], B.inputs['Base Color']); N.links.new(T.outputs[0], B.inputs['Emission Color']); B.inputs['Emission Strength'].default_value = .9; B.inputs['Roughness'].default_value = .25
+    body_ = sculpt(n, lambda P: box(P, (0, 0, 0), (.066, .0085, .132), .008), (-.08, -.02, -.15), (.08, .02, .15), .0032, mat(n+'_case', '24262c', .4), 1)
+    a, b = .059, .122; me = bpy.data.meshes.new(n+'_s'); me.from_pydata([(-a, -.0098, -b), (a, -.0098, -b), (a, -.0098, b), (-a, -.0098, b)], [], [(0, 1, 2, 3)]); uv = me.uv_layers.new(); [setattr(uv.data[i], 'uv', q) for i, q in enumerate(((0, 0), (1, 0), (1, 1), (0, 1)))]; me.materials.append(m)
+    o = bpy.data.objects.new(n+'_s', me); bpy.context.scene.collection.objects.link(o); o.parent = body_; s_ = body_
+    c_ = o.constraints  # the screen follows the case; hide it with the case
+    d = o.driver_add('hide_render').driver; v = d.variables.new(); v.name = 'h'; v.targets[0].id = body_; v.targets[0].data_path = 'hide_render'; d.expression = 'h'; return s_

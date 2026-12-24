@@ -1,7 +1,7 @@
 """One clock for picture and sound. (file, source start, source end, time in film, who, caption)"""
 FPS = 30
 CUT = dict(A=(0, 3.5), B=(3.5, 6.2), C=(6.2, 8.2), D=(8.2, 13.2)); END = 13.2
-LAND = 4.0; BITE = 10.95; LIFT = 11.2; SOCK = 11.86; SOCKLAND = 12.20
+LAND = 4.0; BITE = 10.95; LIFT = 11.2; DROP = 11.80; PHLAND = 12.20; SOCKLAND = PHLAND; SOCK = DROP
 M = 'milo1_7_0.wav'; W = 'walter2_7_0.wav'
 VO = [(M, .0, .68, .70, 'M', 'Oh,'), (M, .76, 1.40, 1.27, 'M', 'good.'), (M, 1.70, 2.82, 2.08, 'M', 'A new problem.'), (M, 3.50, 4.75, 4.92, 'M', 'Is this hell?'),
       (W, .0, .62, 6.36, 'W', 'Nope!'), (W, .66, 1.80, 6.98, 'W', "It's Ohio!"), (M, 5.66, 6.30, 8.72, 'M', 'Huh.'), (M, 6.66, 7.96, 9.50, 'M', "That wasn't a no.")]

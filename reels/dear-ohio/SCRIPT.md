@@ -1,97 +1,105 @@
-# DEAR OHIO
+# DEAR OHIO: final script
 
-Milo's comedy rule: he is never trying to be funny. He is trying not to have a feeling, and a joke comes out instead. Deadpan, half a second late, never louder than the other person. In scene 6 the jokes stop working, and that is the turn.
+**Milo, 25.** Nothing impresses him. Low voice, few words, no hurry. He says the worst news of his life like he's reading a menu. He never plays a line as a joke, never raises his voice and never explains himself. That holds for the whole film, except one line in scene 6.
 
-## 1. Cold open: Ohio, 1920
-*Close on Milo, calm, hood pulled up by something off screen. Pull back: a horse in a police cap.*
+**Narrator.** A warm old man. In scene 7 we find out who he is.
 
-**NARRATOR:** This is Milo. He is being arrested by a horse.
-**MILO:** We've both said things.
+**Look.** Mustard hoodie, grey sweatpants, navy sneakers. Heavy eyelids, still eyebrows.
 
-## 2. The apartment: 2026, night
-*From the ceiling. Milo on the couch. Noodle cups. An empty dog bed.*
+## 1. The arrest (0:00 to 0:09)
+*Close on Milo, calm, rising slowly out of frame. Pull back: a horse in a police cap has him by the hood. His sneakers dangle.*
 
-**NARRATOR:** Yesterday, he was on a couch. His job had let him go by emoji.
-**MILO:** It was a thumbs-up. I thought I got promoted.
-**NARRATOR:** His girlfriend had moved out, and taken the dog.
-**MILO:** We let the dog choose. He'd already packed.
-**NARRATOR:** So every night, Milo told the ceiling the same thing.
-**MILO:** I wish I was never born. No rush.
+**NARRATOR:** This is Milo. He's being arrested by a horse.
+**MILO:** It's fine.
 
-## 3. The coat
-*A huge old coat. In its pocket, something hand-rolled and crumbling.*
+## 2. The couch, 2026 (0:09 to 0:31)
+*Night. Noodle cups. An empty dog bed.*
 
-**NARRATOR:** That night, in his great-grandfather's coat, he found something a hundred years old. A smart man would have called a museum.
-*He is already smoking it.*
-**MILO:** Mm. Notes of attic.
-*Smoke turns to stars. His eyes become galaxies.*
+**NARRATOR:** Yesterday, his job fired him with an emoji.
+**MILO:** Thumbs-up. I thought I got promoted.
+**NARRATOR:** His girlfriend left, and took the dog.
+**MILO:** We let the dog pick. He was already packed.
+**NARRATOR:** So he told the ceiling what he always told it.
+**MILO:** Wish I was never born. No rush.
+
+## 3. The coat (0:31 to 0:48)
+*A huge old coat. In the pocket, something hand-rolled and crumbling.*
+
+**NARRATOR:** In his great-grandfather's coat, he found something a hundred years old. Most people would call a museum.
+*He's already smoking it.*
+**MILO:** Tastes like attic.
+*The smoke turns to stars. His eyes become galaxies. He notices. He does not get up.*
 **MILO:** Oh, good. A new problem.
 *We fall into his eye. Silence. THUD.*
 
-## 4. Main Street: 1920
-**MILO:** Is this hell?
-**WALTER:** It's Ohio!
-**MILO:** That wasn't a no.
-**NARRATOR:** It was 1920. Milo adapted beautifully.
-**MILO:** Hi. What's the Wi-Fi?
-**BAKER:** The why what?
-**MILO:** Okay. So it IS hell.
-*He taps his phone on the bread. The baker looks into the black screen.*
-**BAKER:** There's a sad man trapped in here.
-**MILO:** Yeah, he does that.
-**NARRATOR:** Then he asked for a beer.
-*A piano stops. The piano is outside.*
-**SHERIFF:** Son, that's been illegal since January.
-**MILO:** Sure. Because the plague and the war went so well.
-*A shadow falls over him. It has ears.*
+## 4. Main Street, 1920 (0:48 to 1:21)
+*Milo sits in the dirt. The whole town stares.*
 
-## 5. The jail
-*Milo on the bench. Walter, nine, beside him, finishing a pie.*
+**MILO:** Is this hell?
+**WALTER:** Nope! It's Ohio!
+**MILO:** Huh. That wasn't a no.
+*The bakery. He holds up his phone: No Service.*
+**MILO:** What's the Wi-Fi?
+**BAKER:** The why what?
+**MILO:** So it is hell.
+*She looks into the black screen and sees his reflection.*
+**BAKER:** There's a sad man trapped in here.
+**MILO:** Yeah. He does that.
+*A bar. He sits.*
+**MILO:** Beer.
+*The piano stops. Every head turns.*
+**BARTENDER:** Son, that's been illegal since January.
+**MILO:** Cool. Who do I talk to?
+*A shadow falls over him. It has ears. The horse bites his hood and carries him out. His phone drops in the dirt.*
+
+## 5. The jail (1:21 to 1:47)
+*Milo on the bench. Beside him Walter, nine, finishing a pie.*
 
 **MILO:** What are you in for?
 **WALTER:** Pie.
 **MILO:** Is that the evidence?
 **WALTER:** Not anymore.
-**NARRATOR:** Walter had picked the lock an hour ago. He just liked the company.
+*Milo nods. Respect.*
 **WALTER:** What's it like, where you're from?
-**MILO:** Amazing. You press a button, and a stranger brings you dinner.
-**WALTER:** And you eat it with him?
-**MILO:** God, no. We hide until he leaves.
+**MILO:** You press a button. A stranger brings you dinner.
+**WALTER:** And you eat with him?
+**MILO:** No. We hide till he leaves.
 **WALTER:** So who do you eat with?
 *Milo opens his mouth. For once, nothing comes out.*
 
-## 6. The street: dusk
-*Walter puts a coat around him. Milo's hand finds the pocket. They have the same tuft of hair.*
+## 6. The street, dusk (1:47 to 2:22)
+*Walter drops a coat on Milo's shoulders. It's huge. It's THE coat. Milo finds the pocket. He looks at Walter's hair, then touches his own.*
 
 **MILO:** Walter. What's your last name?
 **NARRATOR:** It was Milo's.
-*Wind. Walter's cap blows into the road. Walter runs after it. Headlights.*
-**NARRATOR:** No Walter, no grandpa. No grandpa, no Milo.
+*Wind. Walter's cap blows into the road. He runs after it. Headlights.*
+**NARRATOR:** No Walter, no Milo.
 *Milo looks at his hand. His fingers are turning into stars.*
-**NARRATOR:** It was his wish, exactly as ordered. All he had to do was nothing. And nobody did nothing like Milo.
-*The sound drops out. Hold on his face.*
+**NARRATOR:** His wish, exactly as ordered. All he had to do was nothing. And nobody did nothing like Milo.
+*All sound drops out. Hold on his face. It cracks.*
 **MILO:** Oh, come ON!
-*He runs. He runs terribly. He dives. SPLASH.*
+*He runs. He runs terribly. He dives. SPLASH. His hand is solid again.*
 **WALTER:** You jumped in front of a truck!
-**MILO:** I know. I was there.
-**WALTER:** For a hat?
-**MILO:** For you, you lunatic.
+**MILO:** Yeah. I was there.
 **WALTER:** Are you crying?
 **MILO:** It's dust.
 **WALTER:** We're in a puddle.
 **MILO:** It's wet dust, Walter.
-*Walter breaks the last piece of pie in two and hands him half. Milo's eyes fill with stars.*
+*Walter breaks his last piece of pie and gives him half. They eat. Milo's eyes fill with stars.*
 
-## 7. Home: morning
-**NARRATOR:** Milo woke up at 6:14. Still fired. Still single. But there was a letter in the coat.
-**OLD WALTER (V.O.):** Dear Ohio. I had four kids. I blame you. I hope somebody's eating with you. If not, knock on a door. Bring pie. Walter.
-*Milo looks at his cold pizza. He looks at the door.*
-*The hallway. He knocks. A tired neighbor opens.*
+## 7. Home (2:22 to 2:53)
+*Morning. The same couch. Still fired. Still single. In the coat pocket, a letter.*
+
+**NARRATOR:** Dear Ohio. I had four kids. I blame you.
+*Milo looks up. It has been Walter's voice the whole time.*
+**OLD WALTER (V.O.):** I hope somebody's eating with you. If not, knock on a door. Bring pie. Walter.
+*Milo looks at his cold pizza. Then at the door. The hallway. He knocks. A tired neighbor opens.*
 **NEIGHBOR:** Do I know you?
 **MILO:** No. I've been hiding from you for three years.
 *He holds up the box.*
-**MILO:** It's not pie. I panicked.
-*She looks at him. She opens the door wider. On the wall behind her: a framed photo of a horse in a police cap.*
-**MILO:** Oh, you have GOT to be kidding me.
+**MILO:** It's not pie.
+*She thinks about it. She opens the door wider. On her wall, a framed photo: a horse in a police cap.*
+*Milo looks at the horse. The horse looks at Milo.*
+**MILO:** It's fine.
 
 *Cut to black.*

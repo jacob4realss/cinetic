@@ -21,6 +21,7 @@ def lips(tab, t):
     T = np.array(tab); w = np.exp(-((T[:, 0]-t)/.042)**2)
     v = np.array([np.interp(t, T[:, 0], T[:, i]) for i in range(1, 5)])
     v2 = np.array([np.mean([np.interp(t+d, T[:, 0], T[:, i]) for d in (-.03, 0, .03)]) for i in range(1, 5)]); v = .4*v+.6*v2; return dict(jaw=v[0], oo=v[1], wide=v[2], close=v[3])
+for s_ in 'LR': SIT['an'+s_] = SIT['an'+s_]+V(0, 0, .034); SIT['ft'+s_] = SIT['ft'+s_]+V(0, 0, .034)     # room for the heel of the shoe
 LEN = {b+s: np.linalg.norm(SIT[b+s]-SIT[a+s]) for s in 'LR' for a, b in (('sh', 'el'), ('el', 'wr'), ('wr', 'hd'), ('th', 'kn'), ('kn', 'an'), ('an', 'ft'))}
 def mix(A, B, q):
     J = {k: A[k]*(1-q)+B[k]*q for k in A}; return relen(J)
@@ -49,7 +50,10 @@ frames = range(max(f0, r0-3), min(f1, r1+3)+1)
 if S in 'ABD':
     if S == 'A': lounge()
     else: street()
-    h = Head('milo'); milo_hair(h); b = Body(h)
+    h = Head('milo'); milo_hair(h); b = Body(h); _pose = h.pose
+    def cool(up=30, brow=(0, 0), jaw=0, **k):      # nonchalant: heavy lids, still brows, small mouth
+        up = np.array(up, float); _pose(up=np.where(up > 20, 20+(up-20)*.42, up) if up.ndim else float(20+(up-20)*.42 if up > 20 else up), brow=tuple(np.array(brow, float)*.35-.12), jaw=jaw*.8, **k)
+    h.pose = cool
 if S == 'A':
     for f in frames:
         t = f/FPS; br = .004*math.sin(t*2.4); n1 = float(K(t, (.62, 0), (.80, 1), (1.05, .3), (1.2, .4), (1.36, 1), (1.7, .2), (2.1, 0), (2.5, .9), (3.0, .2)))
@@ -91,11 +95,11 @@ if S == 'C':
         u = float(K(t, (6.2, 0), (8.2, 1))); setcam(V(0, -2.12+.16*u, .96)+hand(t), V(0, 0, .875)+hand(t, .7), 50, 3.0, f, focus=1.95-.16*u)
 if S == 'D':
     from horse import Horse
-    H = Horse(); H.root.rotation_mode = 'XYZ'; sockc = V(.112, -.02, -1.56); M0 = None; pv = None
+    H = Horse(); H.root.rotation_mode = 'XYZ'; ph = phone(); M0 = None
     for f in frames if r0 <= f0 else range(f0, min(f1, r1+3)+1):
         t = f/FPS; q = float(K(t, (LIFT+.04, 0), (LIFT+.52, 1))); up0 = float(K(t, (LIFT-.02, 0), (LIFT+.50, .80)))
         for _ in range(60):      # legs only straighten as fast as there is room above the ground
-            Jt = mix(SIT, HANG, q); lo_ = min(min(Jt['ft'+c][2]-.055, Jt['an'+c][2]-.075, Jt['kn'+c][2]-.09) for c in 'LR')+up0
+            Jt = mix(SIT, HANG, q); lo_ = min(min(Jt['ft'+c][2]-.075, Jt['an'+c][2]-.095, Jt['kn'+c][2]-.09) for c in 'LR')+up0
             if lo_ > 0 or q < .02: break
             q -= .02
         br = .004*math.sin(t*2.6)*(1-q); J = mix(SIT, HANG, q)
@@ -111,16 +115,15 @@ if S == 'D':
         at = b.T['chest_']@np.r_[V(.150, .150, -.330), 1]; at = at[:3]; off = K(t, (10.12, (1.55, .35, .10)), (10.70, (.24, .05, .13)), (10.80, (.24, .05, .14)), (BITE, (0, 0, 0)))
         H.bite(at+off, yaw=float(K(t, (10.1, -72), (10.8, -62), (LIFT, -62), (LIFT+.6, -66))), pitch=float(K(t, (10.1, 2), (10.75, -4), (BITE, 9), (LIFT, 9), (LIFT+.35, -5), (LIFT+.6, 3)))+1.5*walk*30, roll=float(K(t, (BITE-.05, 0), (BITE+.08, -7), (LIFT, 0))), frame=f)
         H.pose(look=K(t, (10.2, (-4, -10)), (BITE+.2, (-4, -10)), (LIFT+.1, (-22, 0))), blink=blinks(t, 10.86, LIFT+.45), frame=f)
-        # the sock
-        Mk = b.T['foL']@b.rest['foL']@b.attach[b.sock][1]
-        if t >= SOCK-1e-6:
-            if M0 is None: M0 = Mk.copy(); vx = V(-.12, -.10, 0); c0 = (M0@np.r_[sockc, 1])[:3]
-            d = t-SOCK; T_ = SOCKLAND-SOCK; end = V(c0[0]+vx[0]*T_, c0[1]+vx[1]*T_-.05, .052)
-            if d < T_: u = d/T_; p = c0+(end-c0)*V(u, u, u*u*.75+u*.25)
+        # the phone slides out of the hoodie pocket
+        Mk = b.T['chest_']@np.array(Matrix.LocRotScale(Vector((.03, -.150, -.735)), Euler((math.radians(4), math.radians(10), 0)), None)); ph.hide_render = t < DROP-1e-6; ph.keyframe_insert('hide_render', frame=f)
+        if t >= DROP-1e-6:
+            if M0 is None: M0 = Mk.copy(); c0 = M0[:3, 3].copy()
+            d = t-DROP; T_ = PHLAND-DROP; end = V(c0[0]-.10, c0[1]-.30, .014)
+            if d < T_: u = d/T_; p = c0+(end-c0)*V(u, u, u*u*.85+u*.15)
             else: e_ = d-T_; p = end+V(.03*min(1, e_*4), 0, .045*max(0, math.sin(math.pi*min(1, e_/.17))))
-            R_ = np.array(Matrix(M0).to_quaternion().slerp(Euler((math.radians(12), math.radians(-82), math.radians(38))).to_quaternion(), float(K(d, (0, 0), (T_, .92), (T_+.17, 1)))).to_matrix()); Mk = np.eye(4); Mk[:3, :3] = R_; Mk[:3, 3] = p-R_@sockc; place(b.sock, Mk, f)
-        pv = Mk
-        for o, v in ((b.bare, t < SOCK-1e-6),): o.hide_render = v; o.keyframe_insert('hide_render', frame=f)
+            R_ = np.array(Matrix(M0).to_quaternion().slerp(Euler((math.radians(-78), 0, math.radians(-14))).to_quaternion(), float(K(d, (0, 0), (T_, .94), (T_+.17, 1)))).to_matrix()); Mk = np.eye(4); Mk[:3, :3] = R_; Mk[:3, 3] = p
+        place(ph, Mk, f)
         u = float(K(t, (8.2, 0), (9.9, .12), (10.9, 1))); w = float(K(t, (11.95, 0), (12.95, 1))); setcam(V(.02+.20*u+.10*w, -2.40-.72*u+.75*w, .86-.02*u-.18*w)+hand(t), V(.0+.24*u+.06*w, 0, .84+.06*u-.42*w)+hand(t, .7), 46-3*u, 3.2, f)
 for i, e in enumerate(CROWD):
     x0, y0, _ = e.location; face = math.degrees(math.atan2(x0-.1, y0))*-.9
