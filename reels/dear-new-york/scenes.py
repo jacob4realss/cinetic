@@ -38,10 +38,10 @@ if NAME in ('2b', '2d'):
             h_ = dict(up=float(K(t, (0, 24), (ta-.3, 24), (ta, 36), (e, 30))), blink=blinks(t, ta-.28, e+.22), brow=K(t, (0, (0, 0)), (mid_, (.1, .1)), (mid_+.3, (.2, 1.1)), (e+.3, (-.2, .2))))
             cm = (V(.10, -1.95+.16*t/D, 1.02), V(0, .02, .85), 52)
         else:                  # other side, one shrug
-            sh_ = math.exp(-((t-ta-CUES[a]['words'][-2][0])/.20)**2)
+            pk = ta+CUES[a]['words'][5][0]; sh_ = math.exp(-((t-ta-CUES[a]['words'][-2][0])/.20)**2)
             for k in ('shL', 'shR', 'elL', 'elR'): J[k] = J[k]+V(0, 0, .034*sh_)
-            hr = (1+2.6*n, float(K(t, (0, -6), (ta+.8, -3), (e, 7), (D, 8))), float(K(t, (0, 12), (ta, 16), (e, 15), (e+.4, -4), (D, -6)))); lk = K(t, (0, (-22, -8)), (ta-.15, (-22, -8)), (ta+.02, (6, 0)), (e+.2, (6, 0)), (e+.42, (-20, -10)))
-            h_ = dict(up=float(K(t, (0, 26), (ta, 32), (e, 26))), blink=blinks(t, ta-.06, e+.30), brow=K(t, (0, (0, 0)), (ta+.4, (.7, .0)), (e, (.2, .1))))
+            hr = (1+2.6*n, float(K(t, (0, -6), (ta+.8, -3), (e, 7), (D, 8))), float(K(t, (0, 12), (ta, 14), (pk-.30, 13), (pk+.10, -20), (D, -22)))); lk = K(t, (0, (16, -16)), (ta, (16, -14)), (pk-.38, (14, -12)), (pk-.22, (-10, 0)), (pk+.10, (-6, 0)), (D, (-6, 0)))
+            h_ = dict(up=float(K(t, (0, 26), (ta, 32), (e, 26))), blink=blinks(t, .3, pk-.30, e+.45), brow=K(t, (0, (0, 0)), (pk, (.0, .0)), (pk+.35, (.2, 1.0)), (D, (.1, .8))))
             cm = (V(-.86, -1.62+.10*t/D, 1.0), V(.02, .02, .87), 55)
         b.pose(J, U1, headrot=hr, frame=f); h.pose(tilt=(6, 4), look=lk, smirk=0, frown=.10, frame=f, **h_, **say(t, (a, ta))); setcam(cm[0]+hand(t), cm[1]+hand(t, .7), cm[2], 2.8, f, focus=float(np.linalg.norm(cm[0]-V(0, -.05, .95))))
 if NAME == '2c':        # the empty dog bed
@@ -68,7 +68,8 @@ if NAME == '1a':
     nyc(); from horse import Horse
     h, b = milo(); H = Horse(); H.root.rotation_mode = 'XYZ'; a = '102'
     for f, t in S.frames():
-        ta = L(a); wk = .018*math.sin(2*math.pi*1.05*t); rise = .22*float(K(t, (0, 0), (2.6, 1))); sw = 6*math.sin(2*math.pi*.42*t+.6); J = xf(HANG, V(.06, .20, .66), 4*math.sin(2*math.pi*.42*t+2), sw, 0, (0, 0, .66+rise+wk))
+        NY.TRAIN.location.x = 9-2.6*t; NY.TRAIN.keyframe_insert('location', frame=f)
+        ta = L(a); calm = .30+.70*float(K(t, (1.3, 0), (3.6, 1))); wk = .018*calm*math.sin(2*math.pi*1.05*t); rise = .22*float(K(t, (0, 0), (2.6, 1))); sw = 6*calm*math.sin(2*math.pi*.42*t+.6); J = xf(HANG, V(.06, .20, .66), 4*math.sin(2*math.pi*.42*t+2), sw, 0, (0, 0, .66+rise+wk))
         for i, s_ in enumerate('LR'):
             g = .045*math.sin(2*math.pi*.84*t+i*1.9)
             for k, w in (('kn', .3), ('an', 1), ('ft', 1.25)): J[k+s_] = J[k+s_]+V(-.4*g*w, g*w, 0)

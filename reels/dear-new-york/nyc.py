@@ -84,7 +84,15 @@ def nyc():
         B = []; q = R0(20+j)
         for x in np.linspace(-20-j*5, 20+j*5, n): h = (8+8*q.rand())*(1+.35*j); w = 1.6+1.2*q.rand(); B += [((x, y0, h/2), (w, w, h/2)), ((x, y0, h+h*.08), (w*.65, w*.65, h*.10))]
         boxes('sky', B, far[j], .05)
-    tw = far[0]; xx_ = -.7; B = [((xx_, 46, 8), (3.0, 2, 8)), ((xx_, 46, 18), (1.55, 1.5, 8)), ((xx_, 46, 27), (1.15, 1.1, 2.2))]+[((xx_+a, 44.45, z), (.10, .05, .8)) for a in np.linspace(-1.2, 1.2, 6) for z in np.arange(11, 25, 2.4)]; boxes('tower', B, mat('towr', 'cfc3b2', 1), .05); bpy.ops.mesh.primitive_cone_add(radius1=1.75, depth=6, location=(xx_, 46, 32), vertices=4, rotation=(0, 0, math.pi/4)); bpy.context.object.data.materials.append(mat('cop', '8fb3a0', .9))
+    xx_ = .25; q_ = .60; Z_ = lambda c, h: ((xx_+(c[0])*q_, 46, c[2]*q_), (h[0]*q_, h[1], h[2]*q_)); tm_ = mat('towr', 'cbbfae', 1); boxes('tower', [Z_((0, 0, 8), (3.0, 2, 8)), Z_((0, 0, 18), (1.55, 1.5, 8)), Z_((0, 0, 27), (1.15, 1.1, 2.2))], tm_, .05); boxes('towerw', [((xx_+a_*q_, 44.48, z*q_), (.055, .03, .48)) for a_ in np.linspace(-1.2, 1.2, 6) for z in np.arange(11, 25, 2.4)], mat('towrw', '9a9290', 1), 0)
+    bpy.ops.mesh.primitive_cone_add(radius1=1.05, depth=4.2, location=(xx_, 46, 19.4), vertices=4, rotation=(0, 0, math.pi/4)); bpy.context.object.data.materials.append(mat('cop', '86b09c', .9))
+    # the avenue goes on under the El
+    fb = sets.bricks('farb', 'b58a72', 'a87d66'); wn = []; ls = []
+    for x, w, h in ((-4.2, 1.9, 4.2), (-.6, 1.6, 3.4), (2.9, 1.8, 4.4)):
+        bx((x, 31, h), (w, 1, h), fb, .03); ls.append(((x, 29.96, 2*h), (w+.1, .12, .12)))
+        for i in range(4):
+            for z in np.arange(1.9, 2*h-.5, 1.35): wn.append(((x+(i-1.5)*w*.46, 29.97, z), (.24, .03, .42)))
+    boxes('fwin', wn, mat('fwin', '5a5250', .3), 0); boxes('fcor', ls, stone, .02)
     # lamps, cars, people
     for x, y in ((-2.62, 4.4), (2.62, 7.6), (-2.62, 11.5)): tube('post', [(x, y, 0), (x, y, 1.2), (x, y, 2.75)], [.075, .042, .038], iron, 8, 5); bpy.ops.mesh.primitive_uv_sphere_add(radius=.17, location=(x, y, 2.93)); bpy.ops.object.shade_smooth(); bpy.context.object.data.materials.append(mat('globe', 'fff0d0', .3, emis=('ffdca0', 1.2)))
     blk = mat('car', '14161a', .2, coat=1); tire = mat('tire', '1c1a18', .9)

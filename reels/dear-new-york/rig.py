@@ -2,7 +2,7 @@
 import sys, os, time, json
 from sets import *; from props import *
 FPS = 30
-CUES = json.load(open('../tts/cues.json')) if os.path.exists('../tts/cues.json') else json.load(open('cues.json'))
+CUES = json.load(open('cues.json'))
 class Shot:
     """One camera setup. t runs from 0 inside the shot; frames are numbered from the start of the scene."""
     def __init__(s, out, w, spp, f0, dur, first=None, last=None):
