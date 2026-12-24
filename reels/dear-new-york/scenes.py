@@ -220,7 +220,7 @@ def saloon(side):
         for i in range(13):
             x = -1.5+.25*i; m = mat('jug'+cols[i % 4], cols[i % 4], .12, coat=.6); f = (lambda P: U(.02, cap(P, (0, 0, .06), (0, 0, .20), .050), cap(P, (0, 0, .24), (0, 0, .33), .019))) if i % 2 else (lambda P: U(.02, ell(P, (0, 0, .085), (.075, .075, .078)), cap(P, (.05, 0, .09), (.125, 0, .145), .017, .011), ball(P, (0, 0, .172), .016)))
             o = sculpt(f'jug{i%2}', f, (-.12, -.1, -.01), (.16, .1, .37), .007, m, 1); o.location = (x, 1.02, .522)
-        sign('LEMONADE', (.40, .15), (-.47, .84, .655), 5, (246, 232, 200), (150, 40, 30), 'only lemonade', 'lem')
+        sign('LEMONADE', (.40, .15), (-.36, .84, .655), 5, (246, 232, 200), (150, 40, 30), 'only lemonade', 'lem')
     light('AREA', (-1.3, -1.7, 1.8), 78, 'ffc98a', .8, target=(0, 0, .85)); light('AREA', (1.6, -.9, 1.2), 30, '9fb8e8', 1.0, target=(0, 0, .85)); light('AREA', (.7, 1.0, 2.0), 40, 'ffc27a', .5, target=(0, .05, .95)); light('AREA', (0, 1.6, 2.6), 60, 'ffc27a', 1.5, target=(0, 2.6, .8))
 if NAME in ('4i', '4k'):
     saloon('cust'); h, b = milo(); a = {'4i': '409', '4k': '411'}[NAME]; PT = [patron(*q) for q in ((-1.02, 2.25, '7a5a3c', '2b241d', 0, -.62), (.50, 1.75, '46526a', '26221f', 0, -.30), (1.18, 2.35, '6b3038', '3a2a20', 0, -.30), (-.48, 2.7, '55604a', '2f2a22', 0, -.30))]; PR = [150, 95, -70, 120]; key = bpy.data.objects['AREA']; E0 = key.data.energy; H = None
@@ -231,7 +231,7 @@ if NAME in ('4i', '4k'):
         sd = float(K(t, (e+.28, 0), (e+.95, 1))) if NAME == '4k' else 0; key.data.energy = E0*(1-.62*sd); key.data.keyframe_insert('energy', frame=f)
         b.pose(relen(talk(STANDN, t)), UPN, headrot=(1+2.4*n+3*sd, float(K(t, (0, -3), (ta, 3), (D, 4))), (float(K(t, (0, -9), (ta-.15, 0), (e+.75, 0), (e+1.05, -13), (D, -12))) if NAME == '4i' else float(K(t, (0, 0), (e+.62, 0), (e+.92, 15), (D, 14))))), frame=f)
         h.pose(up=float(K(t, (0, 28), (ta, 30), (e, 24))), blink=blinks(t, .2, e+.35), look=K(t, (0, (-12, 0) if NAME == '4i' else (0, 0)), (ta-.32, (-12, 0) if NAME == '4i' else (0, 0)), (ta-.18, (0, 0)), (e+.52, (0, 0)), (e+.68, (-22, 0) if NAME == '4i' else (24, 4))), brow=K(t, (0, (-.1, -.1)), (e+.5, (-.1, -.1)), (e+.9, (.0, .8))), tilt=(6, 4), frown=.14, frame=f, **say(t, (a, ta)))
-        if H: q = K(t, (e+.22, (.95, .62, .62)), (e+1.05, (.47, .34, .10))); H.bite(V(0, .12, .80)+q, yaw=-38, pitch=4+1.5*math.sin(t*2), roll=0, frame=f); H.pose(look=(-18, -4), blink=blinks(t, e+1.35), frame=f)
+        if H: q = K(t, (e+.22, (.95, .62, .62)), (e+1.05, (.41, .68, .31))); H.bite(V(0, .12, .80)+q, yaw=-24, pitch=6+1.5*math.sin(t*2), roll=0, frame=f); H.pose(look=(-18, -4), blink=blinks(t, e+1.35), frame=f)
         u = float(K(t, (0, 0), (D, 1))); cp = V(.04, -2.02+(.10 if NAME == '4i' else .06)*u, .98)+hand(t); setcam(cp, V(.0+.05*sd, 0, .81+.03*sd)+hand(t, .7), 47, 3.4, f, focus=float(np.linalg.norm(cp-V(0, -.05, .92))))
 if NAME == '4j':
     from cast import bartender, adult
@@ -249,7 +249,7 @@ if NAME == '4l':      # carried off; the phone stays
             g = .050*math.sin(2*math.pi*.95*t+i*1.9); [J.__setitem__(k+s_, J[k+s_]+V(-.4*g*w, g*w, 0)) for k, w in (('kn', .3), ('an', 1), ('ft', 1.25))]
         b.pose(relen(J), um(1), headrot=(7, -sw*.75, float(K(t, (0, 0), (DR+.15, 0), (DR+.5, -10)))), frame=f); h.pose(up=26, blink=blinks(t, .3, DR+.75), look=K(t, (0, (0, 0)), (DR+.12, (0, 0)), (DR+.28, (-14, -22))), brow=(-.2, -.1), tilt=(6, 4), frown=.45, frame=f)
         p = b.T['chest_']@np.r_[V(.150, .150, -.330), 1]; H.bite(p[:3], yaw=-66, pitch=3+40*wk, roll=0, frame=f); H.pose(look=(-10, 0), blink=blinks(t, .8), frame=f)
-        Mk = b.T['chest_']@np.array(Matrix.LocRotScale(Vector((.03, -.150, -.735)), Euler((rad(4), rad(10), 0)), None)); ph.hide_render = t < DR-1e-6; ph.keyframe_insert('hide_render', frame=f)
+        Mk = b.T['chest_']@np.array(Matrix.LocRotScale(Vector((.03, -.205, -.735)), Euler((rad(4), rad(10), 0)), None)); ph.hide_render = t < DR-1e-6; ph.keyframe_insert('hide_render', frame=f)
         if t >= DR-1e-6:
             if M0 is None: M0 = Mk.copy(); c0 = M0[:3, 3].copy()
             d = t-DR; end = V(c0[0]-.06, c0[1]-.52, .014)
@@ -263,7 +263,7 @@ SU = dict(tg=V(0, -1, .1), sn=V(0, -1, .1), ha=V(0, -1, 0)); GR = .665      # hi
 WS = .74; W0 = V(.62, -.02, .50)
 def up6(J, o): return {k: v+V(*o) for k, v in J.items()}
 def breathe(J, t, a=1): J = {k: v.copy() for k, v in J.items()}; [J.__setitem__(q, J[q]+V(.004*drift(t*.6), 0, .005*a*math.sin(t*2.2))) for q in ('chest', 'neck', 'head', 'shL', 'shR')]; return J
-def rims(c, k=1): c = V(*c); light('AREA', tuple(c+V(-1.5, -1.8, .7)), 58*k, 'ffb777', .8, target=tuple(c)); light('AREA', tuple(c+V(1.7, -.9, .4)), 34*k, '8ea2ff', 1.0, target=tuple(c)); light('AREA', tuple(c+V(.7, 1.6, .9)), 80*k, 'ff9b6a', .6, target=tuple(c))
+def rims(c, k=1.75): c = V(*c); light('AREA', tuple(c+V(-1.5, -1.8, .7)), 58*k, 'ffb777', .8, target=tuple(c)); light('AREA', tuple(c+V(1.7, -.9, .4)), 34*k, '8ea2ff', 1.0, target=tuple(c)); light('AREA', tuple(c+V(.7, 1.6, .9)), 80*k, 'ff9b6a', .6, target=tuple(c))
 def puddle_(c, r):
     """Still water with a wobbly edge and slow rings."""
     m = mat('water', '20283a', .03, coat=1); N = m.node_tree; b = N.nodes['Principled BSDF']; b.inputs['Metallic'].default_value = .55; w = N.nodes.new('ShaderNodeTexWave'); w.wave_type = 'RINGS'; w.rings_direction = 'SPHERICAL'; w.inputs['Scale'].default_value = 5.5; w.inputs['Distortion'].default_value = 2.2; tc = N.nodes.new('ShaderNodeTexCoord'); bu = N.nodes.new('ShaderNodeBump'); bu.inputs['Strength'].default_value = .10; bu.inputs['Distance'].default_value = .02; N.links.new(tc.outputs['Object'], w.inputs[0]); N.links.new(w.outputs[1], bu.inputs['Height']); N.links.new(bu.outputs[0], b.inputs['Normal'])
@@ -304,7 +304,7 @@ if NAME in ('6b', '6d', '6e'):
     for f, t in S.frames():
         J = breathe(WST, t); on = NAME != '6b'; hr = (0, 0, 0); m = {}; loc = O.copy(); cp_, cr_ = V(0, 0, 0), V(0, 0, 0); U1 = dict(SU, haL=V(0, -1, .2))
         if NAME == '6b':      # cap in hand, scratching that hair
-            sc_ = .012*math.sin(t*26); J.update(elR=V(-.355, .02, .70), wrR=V(-.265+sc_, -.05, .945), hdR=V(-.205+sc_, -.05, 1.02)); U1.update(haR=V(-.6, .1, .8)); cp_ = V(.40, -.10, -.62); cr_ = V(70, 0, 20); J.update(elL=V(.31, .02, .43), wrL=V(.33, -.17, .27), hdL=V(.33, -.24, .22))
+            sc_ = .012*math.sin(t*26); J.update(elR=V(-.330, .02, .80), wrR=V(-.215+sc_, .0, 1.02), hdR=V(-.135+sc_, .0, 1.065)); U1.update(haR=V(-.6, .1, .8)); cp_ = V(.335, -.06, -.90); cr_ = V(82, 0, 10); J.update(elL=V(.31, .02, .43), wrL=V(.33, -.17, .27), hdL=V(.33, -.24, .22))
             hr = (-9, float(K(t, (0, 7), (D, -6))), -10+3*math.sin(t*5)); fc_ = dict(up=54, blink=blinks(t, .75), look=(-15, 9), brow=(.6, .6), smile=.9)
         elif NAME == '6d':      # he answers, the narrator says it
             ta = L('602'); e = ta+dur('602'); n = beats(t, ta, '602'); m = say(t, ('602', ta)); hr = (-8+2.5*n, 3, -9); fc_ = dict(up=58, blink=blinks(t, .15, e+.1), look=(-13, 9), brow=(.9, .9), smile=.8); loc = loc+V(0, 0, .012*abs(math.sin(t*6)))
@@ -325,7 +325,7 @@ if NAME == '6f':
         u = float(K(t, (0, 0), (D, 1))); cp = V(-.42+.10*u, -1.55+.22*u, .62)+hand(t); setcam(cp, V(.02, 1.3, 1.06)+hand(t, .7), 40, 2.8, f, focus=2.75)
 if NAME == '6g':
     from cast import worn, dissolve
-    eve(); h, b = milo(); cw = worn(b); O = V(0, 0, GR); rims(O+V(0, -.2, .7), .9); hd_ = next(o for o, v in b.attach.items() if v[0] == 'haL'); ds = dissolve(hd_); n_ = 90; ST_ = stars(n_, 11); q_ = R0(12); B0 = np.sort(q_.rand(n_)); X0 = q_.uniform(-.042, .042, n_); D0 = q_.randn(n_, 3)
+    eve(); h, b = milo(); cw = worn(b); O = V(0, 0, GR); rims(O+V(0, -.2, .7), 1.2); hd_ = next(o for o, v in b.attach.items() if v[0] == 'haL'); ds = dissolve(hd_); n_ = 90; ST_ = stars(n_, 11); q_ = R0(12); B0 = np.sort(q_.rand(n_)); X0 = q_.uniform(-.042, .042, n_); D0 = q_.randn(n_, 3)
     for f, t in S.frames():
         J = breathe(STAND, t); r_ = float(K(t, (-.4, 0), (.45, 1))); J.update({k: J[k]*(1-r_)+v*r_ for k, v in dict(elL=V(.30, -.05, .44), wrL=V(.16, -.36, .575), hdL=V(.115, -.40, .675)).items()}); tw_ = float(K(t, (.9, 0), (1.9, 1)))
         b.pose(relen(up6(J, O)), dict(SU, haL=V(.15+.5*tw_, .9, .35), faL=V(0, -.5, 1)), headrot=(12, 3, 9), frame=f); h.pose(up=36, blink=blinks(t, .95), look=(9, -15), brow=(0, .3), tilt=(6, 4), frown=.14, frame=f); q = float(np.clip((t-.25)/1.95, 0, 1)); ds(q, f)
@@ -340,11 +340,13 @@ if NAME == '6i':      # he does something
     eve(); h, b = milo(); cw = worn(b); W_ = crown(Walter()); T_ = truck(); light('AREA', (-1.8, -2.6, 1.6), 70, 'ffb777', 1, target=(0, 0, .9)); light('AREA', (2.2, -1.4, 1.2), 34, '8ea2ff', 1, target=(0, 0, .8)); DV = lib(hip=(0, .06, .115), chest=(0, .05, .49), neck=(0, .02, .625), head=(0, -.05, .885), sh=(.165, .04, .635), el=(.29, -.20, .60), wr=(.16, -.40, .66), hd=(.09, -.44, .72), th=(.088, .055, .10), kn=(.10, .12, -.21), an=(.12, .28, -.50), ft=(.13, .33, -.60)); DV['knR'] = V(-.12, -.10, -.18); DV['anR'] = V(-.12, .10, -.46); DV['ftR'] = V(-.13, .08, -.58)
     n_ = 130; q_ = R0(15); wm = mat('drop', 'bcd6ea', .04, coat=1, emis=('8fb0d8', .25)); bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=1); d0 = bpy.context.object; bpy.ops.object.shade_smooth(); d0.data.materials.append(wm); DR_ = []
     for i in range(n_): o = bpy.data.objects.new('dr', d0.data); bpy.context.scene.collection.objects.link(o); DR_.append(o)
-    bpy.data.objects.remove(d0); an = q_.uniform(0, 6.28, n_); sp = q_.uniform(.8, 3.0, n_); vz = q_.uniform(1.6, 5.2, n_); sz = q_.uniform(.008, .034, n_); TS = 1.02; puddle_(V(1.15, -.35, .012), 1.0)
+    bpy.data.objects.remove(d0); an = q_.uniform(0, 6.28, n_); sp = q_.uniform(.8, 3.0, n_); vz = q_.uniform(2.0, 6.6, n_); sz = q_.uniform(.010, .040, n_); TS = 1.02; puddle_(V(1.15, -.35, .012), 1.0)
     for f, t in S.frames():
         T_.location = V(-.1, 7.4-6.9*t, .015*math.sin(t*37)); T_.keyframe_insert('location', frame=f); s_ = (t-.30)/(TS-.30); x = -1.9+3.05*s_; z = .72+.62*4*s_*(1-s_)*.62-.40*max(0, s_)**3 if s_ > 0 else .72; ry = float(K(t, (.10, 12), (.45, 74), (TS, 96)))
         J = xf(DV, (0, .05, .40), 0, ry, 0, (x, -.35, z-.10)); b.pose(relen(J), dict(all=V(0, -1, 0)), headrot=(0, 0, 0), frame=f); h.pose(up=130, look=(10, 0), brow=(2.5, 2.5), tilt=(6, 4), frown=.2, jaw=.8, wide=.5, frame=f)
-        Jw = {k: v.copy() for k, v in SEATED.items()}; [Jw.__setitem__(k, Jw[k]-V(0, 0, .045)) for k in ('neck', 'head')]; c = J['hdL']*.5+J['hdR']*.5; W_.stand(V(max(c[0]+.10, .30) if t < TS else c[0]+.10, -.40, max(c[2]-.42, .40) if s_ < .55 else c[2]-.42), WS, -70, f); W_.free(relen(Jw), dict(tg=V(0, 0, 1), sn=V(0, -1, .1), ha=V(0, -.5, 1)), (0, 0, 0), None, f); W_.show(False, f); cap_at(W_, (.10, -.30, -.55), (60, 0, 0), f); W_.h.pose(up=70, brow=(1.4, 1.4), jaw=.6, oo=.4, frame=f)
+        c = J['hdL']*.5+J['hdR']*.5; XW = .34; SC = .42; q_c = float(K(s_, (SC, 0), (SC+.14, 1))); Jw = mix({k: v+V(0, 0, 0) for k, v in STAND.items()}, SEATED, q_c); [Jw.__setitem__(k, Jw[k]-V(0, 0, .045)) for k in ('neck', 'head')]      # Walter stands frozen until he is scooped up
+        if q_c < .5: up_w = 1-q_c; Jw.update(elR=Jw['elR'], wrR=Jw['shR']+V(-.10, -.26, -.28), hdR=Jw['shR']+V(-.09, -.35, -.31))
+        g_ = V(XW, -.40, .5); y_ = V(c[0]+.10, -.40, c[2]-.42); W_.stand(g_*(1-q_c)+y_*q_c, WS, -70*q_c+30*(1-q_c), f); W_.free(relen(Jw), dict(tg=V(0, -1, .1)*(1-q_c)+V(0, 0, 1)*q_c, sn=V(0, -1, .1), ha=V(0, -.5, 1)), (0, 0, -30*(1-q_c)), None, f); W_.show(False, f); H_ = np.linalg.inv(W_.b.Hm); cap_at(W_, (H_@np.r_[relen(Jw)['hdR']+V(0, -.06, .03), 1])[:3], (75, 0, 0), f); W_.h.pose(up=70, brow=(1.4, 1.4), jaw=.6, oo=.4, frame=f)
         for i, o in enumerate(DR_): d = t-TS+.02; k = max(0, d); o.location = V(1.15+math.cos(an[i])*(.25+sp[i]*k*.55), -.35+math.sin(an[i])*(.15+sp[i]*k*.40)-.9*k, .02+vz[i]*k*.62-3.6*k*k) if d > 0 else V(1.15, -.35, -.5); v_ = abs(vz[i]*.62-7.2*k); o.scale = (sz[i], sz[i], sz[i]*(1+.35*v_)); [o.keyframe_insert(p, frame=f) for p in ('location', 'scale')]
         wx = float(K(t, (.2, 0), (TS, 1))); cp = V(-.10+.95*wx, -4.3+.5*wx, .74)+hand(t); shk = V(0, 0, ring_(t, TS, .03, 9, 7)); setcam(cp+shk, V(-.25+1.05*wx, 0, .92-.12*wx)+shk, 36, 3.5, f, focus=3.9)
 if NAME in ('6j', '6k', '6l', '6m', '6n', '6o'):      # a puddle, two people
@@ -377,7 +379,7 @@ if NAME in ('6j', '6k', '6l', '6m', '6n', '6o'):      # a puddle, two people
             M1 = Matrix.LocRotScale(Vector(Jw['hdL']+V(-.035, -.050, .035)), Euler((rad(16), rad(-8), rad(-35))), Vector((1-.30*br, 1, 1))); W_.pie.matrix_basis = M1; [W_.pie.keyframe_insert(p, frame=f) for p in ('location', 'rotation_euler', 'scale')]; pie2.rotation_mode = 'XYZ'
             wm4 = Matrix.LocRotScale(Vector(WP), Euler((0, 0, rad(-14))), Vector((WS,)*3)); p0 = np.array(wm4 @ Vector(Jw['hdR']+V(.02, -.05, .035))); p1 = J['hdL']+V(-.03, -.050, .035); s2 = float(K(t, (1.02, 0), (1.14, 1))); p2 = p0*(1-s2)+p1*s2; pie2.location = p2; pie2.rotation_euler = (rad(16), rad(-8), rad(-20-15*s2)); k_ = WS*.70*br if bk else 1e-4; pie2.scale = (k_, WS*(1 if bk else 1e-4), WS*(1 if bk else 1e-4)); [pie2.keyframe_insert(p, frame=f) for p in ('location', 'rotation_euler', 'scale')]
         for i, o in enumerate(TE_):      # drops from his hair
-            per = 1.3+.27*i; ph_ = ((t+T0_)/per+i*.37) % 1; hp = (b.Hm@np.r_[V(-.10+.05*i, -.175, .06), 1])[:3]; d = ph_*per; hold = .55; o.location = hp+V(0, -.012, -.02*min(d, hold)) if d < hold else hp+V(0, -.012, -.011-4.0*(d-hold)**2); s2 = .0062*min(1, d*3); o.scale = (s2, s2, s2*(1+min(1.4, max(0, d-hold)*9))); [o.keyframe_insert(p, frame=f) for p in ('location', 'scale')]
+            per = 1.3+.27*i; ph_ = ((t+T0_)/per+i*.37) % 1; hp = (b.Hm@np.r_[V((-.158, -.120, .124, .160, -.140)[i], (-.105, -.150, -.150, -.105, -.130)[i], .05), 1])[:3]; d = ph_*per; hold = .55; o.location = hp+V(0, -.012, -.02*min(d, hold)) if d < hold else hp+V(0, -.012, -.011-4.0*(d-hold)**2); s2 = .0062*min(1, d*3); o.scale = (s2, s2, s2*(1+min(1.4, max(0, d-hold)*9))); [o.keyframe_insert(p, frame=f) for p in ('location', 'scale')]
         u = float(K(t, (0, 0), (D, 1))); two = NAME in ('6j', '6o'); wl_ = NAME in ('6k', '6m')
         cp, ct, ln, fo = (V(.26, -3.25+(.18 if NAME == '6j' else .42)*u, .92), V(.27, 0, .70), 45, V(.05, -.05, .9)) if two else (V(.30, -1.68+.08*u, .74), V(.62, 0, .66), 50, V(.62, -.08, .70)) if wl_ else (V(.10, -1.86+.12*u, .98), V(.0, 0, .87), 52, V(0, -.05, .93)); cp = cp+hand(t); setcam(cp, ct+hand(t, .7), ln, 2.8, f, focus=float(np.linalg.norm(cp-fo)))
 # ---------------------------------------------------------------- home
@@ -405,13 +407,13 @@ def letter(w=.20, h=.258):
     o = mesh('letter', v, F, m); L_ = o.data.uv_layers.new() if not o.data.uv_layers else o.data.uv_layers[0]
     for pl in o.data.polygons:
         for li in pl.loop_indices: L_.data[li].uv = uv[o.data.loops[li].vertex_index]
-    [setattr(x, 'use_smooth', True) for x in o.data.polygons]; return o
+    [setattr(x, 'use_smooth', True) for x in o.data.polygons]; bk = mesh('letterb', [(x, y+.0022, z) for x, y, z in v], [p[::-1] for p in F], mat('lback', 'e6d6b0', .9, sss=.05, bump=[(80, .3, .003, (1, 1, 1))])); bk.parent = o; [setattr(x, 'use_smooth', True) for x in bk.data.polygons]; return o
 def pizza(loc, open_=True, rz=0, parent=None):
     e = bpy.data.objects.new('pizza', None); bpy.context.scene.collection.objects.link(e); cb = mat('card_', 'c9a878', .9, bump=[(60, .2, .003, (1, 1, 1))]); O = [bx((0, 0, .018), (.175, .175, .018), cb, .006)]
     if open_:
         O[0].scale = O[0].scale; O.append(bx((0, .195, .175), (.175, .008, .165), cb, .004, (-12, 0, 0))); cr = mat('pzc', 'd3944a', .7, sss=.1, bump=[(60, .5, .005, (1, 1, 1))]); ch = mat('pzs', 'e8b84e', .35, sss=.2, coat=.3, bump=[(40, .4, .006, (1, 1, 1))]); pp = mat('pzp', 'a83222', .4, coat=.3)
         def wd(P, r1, r2, z, t): a = np.arctan2(P[:, 0], -(P[:, 1]-.10)); r = np.hypot(P[:, 0], P[:, 1]-.10); return np.maximum(np.maximum((abs(a)-.42)*.12, np.maximum(r-r2, r1-r)), abs(P[:, 2]-z)-t)
-        O += [sculpt('pz1', lambda P: U(.006, wd(P, 0, .205, .042, .005), wd(P, .188, .214, .050, .011)), (-.12, -.14, .03), (.12, .11, .075), .0030, cr, 2), sculpt('pz2', lambda P: wd(P, 0, .186, .049, .0035)+.0016*noise3(P, 50, 4), (-.11, -.12, .035), (.11, .11, .065), .0026, ch, 2)]; [O.append(bpy.context.object) for x, y in ((.0, .015), (-.030, -.045), (.040, -.050)) if [bpy.ops.mesh.primitive_cylinder_add(radius=.018, depth=.005, location=(x, y, .054), vertices=40), bpy.ops.object.shade_smooth_by_angle(), bpy.context.object.data.materials.append(pp)]]
+        O += [sculpt('pz1', lambda P: U(.006, wd(P, 0, .205, .042, .005), wd(P, .188, .214, .050, .011)), (-.12, -.14, .03), (.12, .11, .075), .0030, cr, 2), sculpt('pz2', lambda P: wd(P, 0, .186, .049, .0035)+.0016*noise3(P, 50, 4), (-.11, -.12, .035), (.11, .11, .065), .0026, ch, 2)]; [O.append(bpy.context.object) for x, y in ((.0, .015), (-.030, -.045), (.040, -.050), (.012, -.105)) if [bpy.ops.mesh.primitive_cylinder_add(radius=.018, depth=.005, location=(x, y, .054), vertices=40), bpy.ops.object.shade_smooth_by_angle(), bpy.context.object.data.materials.append(pp)]]
     else:
         O.append(bx((0, 0, .040), (.178, .178, .006), cb, .004)); I = Image.new('RGBA', (600, 600), (0, 0, 0, 0)); d = ImageDraw.Draw(I); d.ellipse((60, 60, 540, 540), outline=(178, 44, 34, 255), width=26); d.text((300, 300), 'PIZZA', font=F_(170), fill=(178, 44, 34, 255), anchor='mm'); mk = picture('pzl', I, 0, .85); T = mk.node_tree; tx = next(n for n in T.nodes if n.type == 'TEX_IMAGE'); T.links.new(tx.outputs[1], T.nodes['Principled BSDF'].inputs['Alpha']); k = card('pzl', .27, .27, mk); k.rotation_euler.x = rad(-90); k.location.z = .0475; O.append(k)
     for o in O: o.parent = e
@@ -433,7 +435,7 @@ if NAME in ('7a', '7b', '7c'):
         else:
             sc2 = 6*math.sin(t*2.4); tt_ = L('702')+dur('702')*.30 if NAME == '7c' else 9; hr = (float(K(t, (0, 13), (tt_, 12), (tt_+.45, -4))), float(K(t, (0, -2), (tt_, 0), (tt_+.9, 5))), float(K(t, (0, 0), (tt_+1.5, 0), (tt_+2.4, -9)))); fc_ = dict(up=float(K(t, (0, 34), (tt_, 34), (tt_+.35, 58))), blink=blinks(t, .5, tt_-.06, tt_+1.6, tt_+3.0), look=K(t, (0, (sc2, -15)), (tt_-.02, (sc2, -15)), (tt_+.14, (0, 6)), (tt_+1.4, (0, 8)), (tt_+1.7, (-10, 6))), brow=K(t, (0, (.2, .5)), (tt_, (.4, .4)), (tt_+.35, (2.1, 2.1)), (tt_+2.2, (1.3, 1.3))), smile=.30*float(K(t, (tt_+2.0, 0), (tt_+3.2, 1))))
         b.pose(J, U1, headrot=hr, frame=f); h.pose(tilt=(6, 4), frown=.10, frame=f, **fc_); u = float(K(t, (0, 0), (D, 1)))
-        if NAME == '7b': cp = V(.14, .34, 1.13)+hand(t, .5); ct = V(.0, -.50, .56); setcam(cp, C_+V(0, 0, .01)+hand(t, .3), 40+3*u, 4.0, f, focus=float(np.linalg.norm(cp-C_))); [setattr(o, 'visible_camera', False) for o in h.root.children]
+        if NAME == '7b': cp = V(.14, .34, 1.13)+hand(t, .5); ct = V(.0, -.50, .56); setcam(cp, C_+V(0, 0, .01)+hand(t, .3), 40+3*u, 4.0, f, focus=float(np.linalg.norm(cp-C_))); [setattr(o, 'visible_camera', False) for o in h.root.children_recursive]
         else: cp = V(.10, -2.10+(.10 if NAME == '7a' else .38)*u, 1.02)+hand(t); setcam(cp, V(0, .0, .80+.05*u*(NAME == '7c'))+hand(t, .7), 50, 2.8, f, focus=float(np.linalg.norm(cp-V(0, -.05, .95))))
 if NAME == '7d':
     flat(); morning(); pizza((0, -1.25, -.062), True, 8); noodles((-.30, -1.12, -.062), 25, name='c1', sc=1.15); light('AREA', (-.9, -1.9, 1.0), 22, 'ffe3b4', .5, target=(0, -1.25, 0))

@@ -24,7 +24,8 @@ for i, (n, _, t0) in LINES.items():
     for k, (s, u, v) in enumerate(q): b = t0+q[k+1][1]-.02 if k+1 < len(q) and q[k+1][1]-v < .5 else t0+v+.22; CAP.append((t0+max(0, u)-.03, min(b, end-.02), text(s, 84, COL[C[i]['who']], CY)))
 F0, F1 = [int(x) for x in os.environ.get('PART', f'0,{N}').split(',')]
 title = text('Dear New York', 142, (255, 244, 220, 255), 330, 11); TT = LINES['102'][2]+d('102')+.55; TE = SHOTS['1a'][1]
-NIGHT = [(SHOTS['2a'][0]/FPS, (SHOTS['2e'][0]+1)/FPS+SHOTS['2e'][1])]
+en_ = lambda n: SHOTS[n][0]/FPS+SHOTS[n][1]
+NIGHT = [(SHOTS['2a'][0]/FPS, en_('3d')), (SHOTS['5a'][0]/FPS, en_('5j')), (SHOTS['6a'][0]/FPS, en_('6o'))]
 def over(img, spr, sc, al, cy):
     if al <= 0: return img
     M = np.float32([[sc, 0, W/2*(1-sc)], [0, sc, cy*(1-sc)]]); s = cv2.warpAffine(spr, M, (W, H), flags=cv2.INTER_LINEAR); a = s[..., 3:]*al; return img*(1-a)+s[..., :3]*a
