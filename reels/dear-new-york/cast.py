@@ -62,7 +62,10 @@ def neighbor():
     strands('ne_bun', clumps(bn, 130, .015, 7, .0014), .0008, h.hm, h.root)
     lo = [np.array([on(V(sx*.165, -.075+.03*i, .055)), on(V(sx*.172, -.085+.03*i, .02))+V(sx*.012, -.012, 0), on(V(sx*.17, -.07+.03*i, .0))+V(sx*.018, -.016, -.06), on(V(sx*.17, -.07+.03*i, .0))+V(sx*.006, -.022, -.115-.02*i)]) for sx in (-1, 1) for i in range(2)]; strands('ne_loose', clear(clumps(lo, 60, .008, 3, .0012)), .0007, h.hm, h.root)
     shell_hair(h, '1c100c', lambda P: -(P[:, 2]-.112+.50*(P[:, 1]+.02)), .970)
-    b = Body(h, kid=True, cloth='8c7ab0', pants='3c4a66', skin='a06a48'); return h, b
+    b = Body(h, kid=True, cloth='8c7ab0', pants='3c4a66', skin='a06a48')
+    for o, bn in sneakers('neigh'): b.attach[o] = (bn, np.linalg.inv(b.rest[bn]))
+    for k, c in (('shoe', 'c9b8d8'), ('suede', 'b4a0c8')): bpy.data.materials['neigh_'+k].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*srgb(c), 1)
+    b.pose(b.J); return h, b
 def worn(b, short=False):
     """Great-grandfather's coat, worn over the hoodie: two sizes too big, open at the front."""
     from walter import follow
