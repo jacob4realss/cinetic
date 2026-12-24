@@ -34,13 +34,19 @@ def path(P, pts, rs, k=.01):
 # ---------- mesh ----------
 def sculpt(name, f, lo, hi, step, mat=None, smooth=2):
     lo, hi = V(*lo), V(*hi); n = np.ceil((hi-lo)/step).astype(int)+1
+    # reuse a finished shape only when its formula gives the very same values at 6000 fixed probe points
+    import hashlib, os, tempfile
+    Pq = lo+(hi-lo)*R0(77).rand(6000, 3); ky = hashlib.md5(f'{name}{lo}{hi}{step}'.encode()+np.asarray(f(Pq), 'f4').tobytes()).hexdigest(); cf = os.path.join(os.environ.get('SDF', '/tmp/claude-0/s/666616178676/scratchpad/sdf'), ky+'.npz')
+    if os.path.exists(cf):
+        z = np.load(cf); return mesh(name, z['v'], z['t'], mat, smooth)
     ax = [lo[i]+np.arange(n[i])*step for i in range(3)]; vol = np.empty(n, 'f4')
     Y, Z = np.meshgrid(ax[1], ax[2], indexing='ij'); yz = np.stack([Y.ravel(), Z.ravel()], 1)
     B = max(1, 400000//len(yz))
     for i in range(0, n[0], B):
         xs = ax[0][i:i+B]; P = np.empty((len(xs)*len(yz), 3)); P[:, 0] = np.repeat(xs, len(yz)); P[:, 1:] = np.tile(yz, (len(xs), 1))
         vol[i:i+B] = f(P).reshape(len(xs), n[1], n[2])
-    v, t, _, _ = marching_cubes(vol, 0, spacing=(step,)*3); v = v+lo; return mesh(name, v, t[:, ::-1], mat, smooth)
+    v, t, _, _ = marching_cubes(vol, 0, spacing=(step,)*3); v = v+lo; t = t[:, ::-1]
+    os.makedirs(os.path.dirname(cf), exist_ok=True); tmp = f'{cf[:-4]}_{os.getpid()}.npz'; np.savez(tmp, v=v, t=t); os.replace(tmp, cf); return mesh(name, v, t, mat, smooth)
 def mesh(name, v, faces, mat=None, smooth=0):
     me = bpy.data.meshes.new(name); me.from_pydata(np.asarray(v).tolist(), [], np.asarray(faces).tolist() if hasattr(faces, 'tolist') else faces); me.validate(); me.update()
     if me.polygons: me.polygons.foreach_set('use_smooth', [True]*len(me.polygons))

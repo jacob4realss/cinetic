@@ -15,9 +15,9 @@ def main():
         if not want and i in C: continue
         best=None
         for f in sorted(glob.glob(f'vo/{i}_{FORCE.get(i,"*")}.wav')):
-            a,sr=sf.read(f);s,_=m.transcribe(librosa.resample(a.astype('f4'),orig_sr=sr,target_sr=16000),word_timestamps=True,initial_prompt='Milo. Walter. Ohio. Wi-Fi.');W=[w for q in s for w in q.words]
+            a,sr=sf.read(f);s,_=m.transcribe(librosa.resample(a.astype('f4'),orig_sr=sr,target_sr=16000),word_timestamps=True,initial_prompt='Milo. Walter. New York. Wi-Fi.');W=[w for q in s for w in q.words]
             A=[norm(x) for x in re.split(r'[\s-]+',t) if norm(x)];Bq=[norm(x) for w in W for x in re.split(r'[\s-]+',w.word) if norm(x)];import difflib;ok=difflib.SequenceMatcher(None,A,Bq).ratio()
-            e=librosa.feature.rms(y=a.astype('f4'),frame_length=1024,hop_length=240)[0];on=np.where(e>.06*e.max())[0];s0,s1=max(0,on[0]*240/sr-.03),min(len(a)/sr,on[-1]*240/sr+.08)
+            e=librosa.feature.rms(y=a.astype('f4'),frame_length=1024,hop_length=240)[0];on=np.where(e>.06*e.max())[0];on=on if len(on) else np.array([0,1]);s0,s1=max(0,on[0]*240/sr-.03),min(len(a)/sr,on[-1]*240/sr+.08)
             p=librosa.pyin(a.astype('f4'),fmin=65,fmax=450,sr=sr)[0];p=p[~np.isnan(p)];pm=float(np.median(p)) if len(p) else 0;rg=float(p.std()/pm) if len(p) else 9;dur=s1-s0
             score=ok*10-(rg*3 if k=='M' else 0)-(abs(np.log2(max(pm,40)/TG[k]))*6 if k in TG else 0)-abs(dur-len(A)*.38)*.3
             print(i,f[-5],k,'ok',round(ok,2),'dur',round(dur,2),'pitch',round(pm),'var',round(rg,2),'|',' '.join(Bq),flush=True)

@@ -59,7 +59,7 @@ for t0, p in ((3.62, -.6), (4.72, .7), (5.95, -.5), (8.95, .7), (12.55, -.5)):  
     for j in range(3): t = T(.07); put(amb, np.sin(2*np.pi*((3900+300*j)*t+7000*t*t*(1 if j % 2 else -1)))*np.sin(np.pi*t/.07)**2, t0+.11*j, .013, p)
 # --- voices
 vo = np.zeros((N, 2)); lev = dict(M=[], W=[]); src = {}
-for f in {v[0] for v in VO}: a, sr = sf.read('voice/'+f); src[f] = resample_poly(a, SR//sr, 1)
+for f in {v[0] for v in VO}: a, sr = sf.read('../tts/'+f); src[f] = resample_poly(a, SR//sr, 1)
 rms = {f: np.sqrt(np.mean(a[abs(a) > .02]**2)) for f, a in src.items()}
 for f, s0, s1, t0, who, _ in VO:
     a = src[f][int(s0*SR):int(s1*SR)].copy(); n = int(.012*SR); a[:n] *= np.linspace(0, 1, n); a[-3*n:] *= np.linspace(1, 0, 3*n); a = flt(a, 'highpass', 80)

@@ -95,7 +95,7 @@ class Head:
             c = c*(1-.62*st[:, None])+V(.10, .062, .055)*.62*st[:, None]
         else:
             r = R0(5)
-            for i in range(26): c = c*(1-.35*blob(P, (r.choice([-1, 1])*(.03+.07*r.rand()), -.12-.02*r.rand(), -.035+.03*r.randn()), .0032))[:, None]
+            for i in range(26 if name == 'walter' else 0): c = c*(1-.35*blob(P, (r.choice([-1, 1])*(.03+.07*r.rand()), -.12-.02*r.rand(), -.035+.03*r.randn()), .0032))[:, None]
         paint(o, c); s.face = o
         dark = mat(name+'_mouth', '3a0d0d', .5); tooth = mat(name+'_teeth', 'f3ead8', .22, coat=.5); tongue = mat(name+'_tongue', 'b4504a', .35, sss=.2)
         cav = sculpt(name+'_cav', lambda P: ell(P, (0, MY+.047, MZ-.012 if not kid else MZ-.004), (.062, .044, .05 if not kid else .034)), (-.08, -.14, -.18), (.08, 0, -.03), .005, dark, 0)

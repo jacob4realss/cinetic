@@ -53,3 +53,58 @@ def dogbed(loc, name='BISCUIT'):
     for x in o: x.parent = e
     e.location = loc; return e
 def lead(pts): return tube('lead', pts, [.009]*len(pts), mat('leadm', 'b5402f', .7), 10, 4)
+
+def coat(loc=(0, 0, 0), rz=0):
+    """Great-grandfather's overcoat on a wall hook. Origin at the collar, front towards -Y."""
+    e = bpy.data.objects.new('coat', None); bpy.context.scene.collection.objects.link(e); w = mat('coatm', '6a5238', .95, sheen=.5, bump=[(330, .35, .003, (1, 1, 1)), (60, .3, .006, (1, 1, .35)), (9, .3, .02, (1, 1, .5))]); dk = mat('coatd', '3d2c1e', .9, sheen=.6, bump=[(300, .3, .003, (1, 1, 1))]); br = mat('coatb', 'b08a4a', .35, metal=.8); O = []
+    def body(P, cut=True):
+        X = np.c_[abs(P[:, 0]), P[:, 1:]]; z = P[:, 2]; k = np.clip(-(z+.10)/1.15, 0, 1); a = np.arctan2(P[:, 0], -(P[:, 1]-.02))
+        q = P.copy(); q[:, 0] /= (.235+.115*k)/.235; q[:, 1] = (q[:, 1]-.02)/(1+.35*k)
+        d = cap(q*V(1, 1.75, 1), (0, 0, -.16), (0, 0, -1.16), .185, .235); d = U(.06, d, cap(X, (.05, .02, -.075), (.225, .02, -.155), .070, .072))
+        d += .013*np.sin(a*7+1.2*noise3(P, 3, 2))*np.clip((k-.30)*1.6, 0, 1)+.008*noise3(P, 7, 4); d = np.maximum(d, -(z+1.30+.02*np.sin(P[:, 0]*9)))
+        gr = np.maximum(abs(P[:, 0]-.022-.012*np.sin(z*5))-.0055, P[:, 1]+.03); d = sub(.010, d, np.maximum(gr, z+.42)); vee = np.maximum(np.maximum(abs(P[:, 0]-.02)-.070*np.clip((z+.44)/.36, 0, 1), P[:, 1]+.02), -(z+.44)); return sub(.012, d, vee) if cut else d
+    O.append(sculpt('coat_b', body, (-.44, -.27, -1.36), (.44, .32, .06), .0085, w, 2))
+    def arm(P): X = np.c_[abs(P[:, 0]), P[:, 1:]]; d = path(X, [(.235, .02, -.17), (.325, -.005, -.52), (.345, -.055, -.86)], [.080, .072, .076], .05); t = -P[:, 2]; return np.maximum(d+.007*np.sin(t*62+2*noise3(X, 6, 6))*np.exp(-((t-.50)/.13)**2)+.004*noise3(X, 14, 8), t-.885)
+    O.append(sculpt('coat_a', arm, (-.46, -.17, -.92), (.46, .14, -.06), .0085, w, 2))
+    def lap(P):      # notched lapels either side of an open V
+        z = P[:, 2]; t = np.clip((z+.46)/.38, 0, 1); x = abs(P[:, 0]-.02); inn = .066*t; out = inn+.012+.088*np.minimum(t/.80, 1)**.9; notch = np.maximum(abs(z+.128-.28*(x-.10))-.0075, .105-x)
+        f = body(P, False); q = np.maximum(np.maximum(inn-x, x-out), np.maximum(-z-.45, z+.050)); d = np.maximum(np.maximum(f-.016, -(f+.004)), np.maximum(q, P[:, 1]+.0)); return sub(.004, d, notch)
+    O.append(sculpt('coat_l', lap, (-.23, -.27, -.48), (.25, .05, .03), .0050, dk, 2))
+    lin = mat('coatn', '7a2e2a', .5, sheen=.3); O.append(sculpt('coat_n', lambda P: np.maximum(ell(P, (.0, .03, -.24), (.16, .085, .26)), P[:, 1]-.05), (-.18, -.10, -.52), (.18, .07, .04), .008, lin, 2))
+    O.append(sculpt('coat_c', lambda P: U(.012, ring(P, (0, .035, -.045), .098, .026, (1.05, .85, 1.9), (16, 0, 0))), (-.17, -.12, -.15), (.17, .18, .06), .0060, dk, 2))
+    for sx in (-1, 1):      # pocket flaps
+        pf = lambda P, sx=sx: np.maximum(np.maximum(body(P)-.012, -(body(P)+.010)), box(P, (sx*.150, -.18, -.76), (.074, .22, .036), .012, (0, sx*5, 0))); O.append(sculpt('coat_p', pf, (sx*.150-.10, -.30, -.83), (sx*.150+.10, .02, -.69), .0052, w, 2))
+    b_ = O[0]
+    for z in (-.50, -.66, -.82):
+        for x in (-.050, .092):
+            hit, l_, n_, _ = b_.ray_cast(Vector((x, -1, z)), Vector((0, 1, 0))); bpy.ops.mesh.primitive_uv_sphere_add(radius=.0165, location=(x, l_[1]-.003, z)); c = bpy.context.object; c.scale = (1, .42, 1); bpy.ops.object.shade_smooth(); c.data.materials.append(br); O.append(c)
+    for x in O: x.parent = e
+    e.location = loc; e.rotation_euler = (0, 0, math.radians(rz)); return e
+def rollie(n='roll', L=.105):
+    """Something hand-rolled in 1920. Lies along +Y; the lit end is at -Y."""
+    e = bpy.data.objects.new(n, None); bpy.context.scene.collection.objects.link(e); pap = mat('paper', 'dcc79a', .85, sss=.1, bump=[(260, .4, .002, (1, 1, 1)), (60, .5, .003, (1, .2, 1))]); ash = mat('ash', '8b8580', 1, bump=[(300, .8, .003, (1, 1, 1))]); r = R0(3)
+    f = lambda P: np.maximum(cap(P*V(1, 1, 1), (0, -L/2, 0), (0, L/2, 0), .0082, .0052)+.0009*np.sin(P[:, 1]*230+P[:, 0]*220)+.0008*noise3(P, 160, 2), abs(P[:, 1])-L/2)
+    a = sculpt(n+'_p', f, (-.014, -L/2-.004, -.014), (.014, L/2+.004, .014), .0011, pap, 1); b = sculpt(n+'_a', lambda P: ell(P, (0, -L/2-.002, 0), (.0072, .009, .0072))+.0012*noise3(P, 420, 5), (-.012, -L/2-.016, -.012), (.012, -L/2+.012, .012), .0010, ash, 1)
+    g = mat('ember', 'ff5a1e', .8, emis=('ff6a22', 6)); c = sculpt(n+'_e', lambda P: ring(P*V(1, 1, 1), (0, 0, 0), .0066, .0019), (-.011, -.011, -.004), (.011, .011, .004), .0009, g, 1); c.rotation_euler.x = math.pi/2; c.location = (0, -L/2+.004, 0)
+    for o in (a, b, c): o.parent = e
+    return e, g
+class Smoke:
+    """Soft puffs that always face the camera. Each puff: born, position, drift, size, strength. Fades live in the object colour."""
+    def __init__(s, n, col='cfd8ea', seed=1):
+        from scipy.ndimage import gaussian_filter as gf
+        s.o = []; r = R0(seed); k = 256; y, x = np.mgrid[-1:1:k*1j, -1:1:k*1j]; s.m = []
+        for v in range(4):
+            nz = gf(r.randn(k, k), 9); nz /= nz.std(); n2 = gf(r.randn(k, k), 24); n2 /= n2.std(); a = np.clip(1-np.hypot(x*(1+.12*n2), y*(1-.10*n2)), 0, 1)**1.5*np.clip(.62+.30*nz, 0, 1.2); a = gf(a, 2.0); a *= np.clip((1-np.hypot(x, y))*5, 0, 1)
+            im = bpy.data.images.new(f'puff{v}', k, k, float_buffer=True); im.colorspace_settings.name = 'Non-Color'; im.pixels.foreach_set(np.dstack([a, a, a, np.ones_like(a)]).astype('f4').ravel()); im.pack()
+            m = bpy.data.materials.new(f'smoke{v}'); m.use_nodes = True; T = m.node_tree; N, L = T.nodes, T.links; N.remove(N['Principled BSDF']); t = N.new('ShaderNodeTexImage'); t.image = im; oi = N.new('ShaderNodeObjectInfo'); mu = N.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'; L.new(t.outputs[0], mu.inputs[0]); L.new(oi.outputs['Alpha'], mu.inputs[1])
+            em = N.new('ShaderNodeEmission'); em.inputs[0].default_value = (*srgb(col), 1); em.inputs[1].default_value = .42; tr = N.new('ShaderNodeBsdfTransparent'); mx = N.new('ShaderNodeMixShader'); L.new(mu.outputs[0], mx.inputs[0]); L.new(tr.outputs[0], mx.inputs[1]); L.new(em.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], N['Material Output'].inputs[0]); s.m.append(m)
+        for i in range(n): c = card(f'pf{i}', 1, 1, s.m[i % 4]); c.visible_shadow = c.visible_diffuse = c.visible_glossy = False; c.rotation_mode = 'QUATERNION'; s.o.append(c)
+        s.r = R0(seed+7); s.spin = s.r.uniform(-1, 1, n); s.a0 = s.r.uniform(0, 6.28, n); bpy.context.scene.cycles.transparent_max_bounces = 40
+    def set(s, i, p, size, a, cam, f, t=0):
+        o = s.o[i]; o.location = p; q = (Vector(cam)-Vector(p)).to_track_quat('-Y', 'Z'); o.rotation_quaternion = q @ Euler((0, s.a0[i]+.5*s.spin[i]*t, 0)).to_quaternion(); o.scale = (max(size, 1e-4),)*3; o.color = (1, 1, 1, float(np.clip(a, 0, 1)))
+        for k in ('location', 'rotation_quaternion', 'scale', 'color'): o.keyframe_insert(k, frame=f)
+def stars(n, seed=5):
+    """Tiny glowing stars in four colours."""
+    M = [mat('star'+c, c, .5, emis=(c, e)) for c, e in (('fff1c8', 9), ('9fd4ff', 9), ('d49bff', 10), ('ffb27a', 8))]; bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=1); b = bpy.context.object; me = b.data; bpy.data.objects.remove(b); O = []
+    for i in range(n): d = me.copy() if i < 4 else O[i-4].data; o = bpy.data.objects.new(f'st{i}', d); bpy.context.scene.collection.objects.link(o); O.append(o); (d.materials.append(M[i]) if i < 4 else None); o.visible_diffuse = False
+    return O
