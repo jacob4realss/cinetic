@@ -304,7 +304,7 @@ if NAME in ('6b', '6d', '6e'):
     for f, t in S.frames():
         J = breathe(WST, t); on = NAME != '6b'; hr = (0, 0, 0); m = {}; loc = O.copy(); cp_, cr_ = V(0, 0, 0), V(0, 0, 0); U1 = dict(SU, haL=V(0, -1, .2))
         if NAME == '6b':      # cap in hand, scratching that hair
-            sc_ = .012*math.sin(t*26); J.update(elR=V(-.330, .02, .80), wrR=V(-.215+sc_, .0, 1.02), hdR=V(-.135+sc_, .0, 1.065)); U1.update(haR=V(-.6, .1, .8)); cp_ = V(.335, -.06, -.90); cr_ = V(82, 0, 10); J.update(elL=V(.31, .02, .43), wrL=V(.33, -.17, .27), hdL=V(.33, -.24, .22))
+            sc_ = .012*math.sin(t*26); J.update(elR=V(-.330, .02, .80), wrR=V(-.215+sc_, .0, 1.02), hdR=V(-.135+sc_, .0, 1.065)); U1.update(haR=V(-.6, .1, .8)); cp_ = V(.27, -.07, -1.00); cr_ = V(30, 25, 25); J.update(elL=V(.31, .02, .43), wrL=V(.33, -.17, .27), hdL=V(.33, -.24, .22))
             hr = (-9, float(K(t, (0, 7), (D, -6))), -10+3*math.sin(t*5)); fc_ = dict(up=54, blink=blinks(t, .75), look=(-15, 9), brow=(.6, .6), smile=.9)
         elif NAME == '6d':      # he answers, the narrator says it
             ta = L('602'); e = ta+dur('602'); n = beats(t, ta, '602'); m = say(t, ('602', ta)); hr = (-8+2.5*n, 3, -9); fc_ = dict(up=58, blink=blinks(t, .15, e+.1), look=(-13, 9), brow=(.9, .9), smile=.8); loc = loc+V(0, 0, .012*abs(math.sin(t*6)))
