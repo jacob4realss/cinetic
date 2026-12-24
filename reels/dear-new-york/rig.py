@@ -74,7 +74,9 @@ def cool(h):      # nonchalant: heavy lids, still brows, small mouth
     def f(up=30, brow=(0, 0), jaw=0, **k):
         up = np.array(up, float); p(up=np.where(up > 20, 20+(up-20)*.42, up) if up.ndim else float(20+(up-20)*.42 if up > 20 else up), brow=tuple(np.array(brow, float)*.35-.12), jaw=jaw*.8, **k)
     h.pose = f; return h
-def milo(): h = Head('milo'); milo_hair(h); return cool(h), Body(h)
+def milo():
+    from guard import guard
+    h = Head('milo'); milo_hair(h); b = Body(h); guard(h, b, (('SIT', SIT), ('HANG', HANG))); b.pose(SIT); return cool(h), b
 def pop(d): return 1-.45*math.exp(-d*19)*math.cos(d*24) if d >= 0 else 0
 def cam_down(deg, f):
     """Camera looking straight down, turned by deg around the vertical."""

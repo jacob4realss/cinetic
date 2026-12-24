@@ -69,7 +69,7 @@ class Body:
             u = (V(*wr)-V(*el)); u = u/np.linalg.norm(u); c = V(*wr)+u*.004
             if not kid:
                 d = U(.012, d, cap(X, c-u*.012, c+u*.032, .050, .044))
-                hood = U(.05, ring(P, (0, .035, -.318), .108, .036, (1, .98, 1.25), (20, 0, 0)), ell(P, (0, .160, -.40), (.125, .058, .115), (-14, 0, 0)))+.004*noise3(P, 24, 6); d = U(.022, d, hood)
+                hood = U(.05, ring(P, (0, .035, -.318), .108, .036, (1, .98, 1.25), (20, 0, 0)), ell(P, (0, .160, -.40), (.125, .058, .115), (-14, 0, 0)))+.004*noise3(P, 24, 6); d = U(.036, d, hood)
                 q = np.maximum(np.maximum(abs(P[:, 0])-.118+.55*np.clip(P[:, 2]+.745, 0, .1), abs(P[:, 2]+.735)-.072), P[:, 1]); d = U(.004, d, np.maximum(d-.0085, q))
             else: d = U(.010, d, ring(P, (0, .035, -.338), .070, .013, (1, 1, 1.1), (12, 0, 0)))
             d = sub(.012, d, cap(X, c+u*.02, c+u*.12, .036)); return sub(.02, d, cap(P, (0, .03, -.33), (0, .02, -.10), .074 if not kid else .060, .10 if not kid else .068))
@@ -127,12 +127,12 @@ class Body:
                 d = cap(P, a_, b_, 0)/rad[b]
                 if n[-1] in 'LR' and b != n: d = d+3*np.clip(-(P[:, 0]*(1 if n[-1] == 'L' else -1)), 0, 1)/.05
                 D.append(d); names.append(n)
-            D = np.array(D); w = np.exp(-(D-D.min(0))/.16); w[w < .02] = 0; w /= w.sum(0)
+            D = np.array(D); tau = .16+.60*np.exp(-((abs(P[:, 0])-.13)/.09)**2-((P[:, 2]+.37)/.09)**2)*(not isleg); w = np.exp(-(D-D.min(0))/tau); w[w < .02] = 0; w /= w.sum(0)
             for n, ww in zip(names, w):
-                vg = g.vertex_groups.new(name=n); q = np.round(ww, 2)
+                vg = g.vertex_groups.new(name=n); q = np.round(ww, 3)
                 for val in np.unique(q[q > 0]): vg.add(np.where(q == val)[0].tolist(), float(val), 'REPLACE')
             m = g.modifiers.new('arm', 'ARMATURE'); m.object = s.arm; m.use_deform_preserve_volume = True
-            c = g.modifiers.new('cs', 'CORRECTIVE_SMOOTH'); c.iterations = 6; c.factor = .5
+            c = g.modifiers.new('cs', 'CORRECTIVE_SMOOTH'); c.iterations = 14; c.factor = .5
     def pose(s, J, ups=None, headrot=(0, 0, 0), frame=None):
         """J: joint positions (world). ups: optional forward hints per bone. headrot: pitch, roll, yaw relative to neck, degrees."""
         ups = ups or {}; T = {}

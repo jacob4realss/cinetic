@@ -63,7 +63,7 @@ def nyc():
     boxes('stones', stones, stone, .012); boxes('glass', glass, gl, 0); boxes('irons', irons, iron, 0); boxes('frames', frames_, mat('sash', 'e9dfca', .6), .008); boxes('shades', shades, shade, 0)
     # laundry across the street
     line = mat('rope', 'd8cbb0', .9)
-    for (y0, z0, seed) in ((6.2, 6.6, 1), (10.5, 8.6, 2), (4.0, 9.4, 3)):
+    for (y0, z0, seed) in ((6.2, 7.5, 1), (10.5, 10.2, 2), (4.0, 10.6, 3)):
         q = R0(seed); P = [(x, y0, z0-.45*(1-(x/3.9)**2)) for x in np.linspace(-3.9, 3.9, 9)]; tube('line', P, [.012]*9, line, 6, 2); x = -3.0
         while x < 2.8:
             w, h = .22+.22*q.rand(), .42+.40*q.rand(); z = z0-.45*(1-(x/3.9)**2)-.01; col = ('f0e8da', 'd9e2ea', 'c9584a', 'e8c878', '7f9fb8')[q.randint(5)]; n = 10; vv = []; ff = []
@@ -85,7 +85,9 @@ def nyc():
         for x in np.linspace(-20-j*5, 20+j*5, n): h = (8+8*q.rand())*(1+.35*j); w = 1.6+1.2*q.rand(); B += [((x, y0, h/2), (w, w, h/2)), ((x, y0, h+h*.08), (w*.65, w*.65, h*.10))]
         boxes('sky', B, far[j], .05)
     xx_ = .25; q_ = .60; Z_ = lambda c, h: ((xx_+(c[0])*q_, 46, c[2]*q_), (h[0]*q_, h[1], h[2]*q_)); tm_ = mat('towr', 'cbbfae', 1); boxes('tower', [Z_((0, 0, 8), (3.0, 2, 8)), Z_((0, 0, 18), (1.55, 1.5, 8)), Z_((0, 0, 27), (1.15, 1.1, 2.2))], tm_, .05); boxes('towerw', [((xx_+a_*q_, 44.48, z*q_), (.055, .03, .48)) for a_ in np.linspace(-1.2, 1.2, 6) for z in np.arange(11, 25, 2.4)], mat('towrw', '9a9290', 1), 0)
-    bpy.ops.mesh.primitive_cone_add(radius1=1.05, depth=4.2, location=(xx_, 46, 19.4), vertices=4, rotation=(0, 0, math.pi/4)); bpy.context.object.data.materials.append(mat('cop', '86b09c', .9))
+    cop = mat('cop', '9db3a6', 1)      # stepped copper roof with a lantern, a needle and corner turrets
+    for r1, r2, d_, z_ in ((1.05, .42, 1.9, 18.45), (.30, .05, 1.0, 20.55), (.035, .012, 1.0, 21.5)): bpy.ops.mesh.primitive_cone_add(radius1=r1, radius2=r2, depth=d_, location=(xx_, 46, z_), vertices=4, rotation=(0, 0, math.pi/4)); bpy.context.object.data.materials.append(cop)
+    boxes('lant', [((xx_, 46, 19.7), (.24, .24, .36)), ((xx_, 46, 17.5), (.78, .78, .06)), ((xx_, 46, 15.65), (1.0, .95, .06))]+[((xx_+a_*.80, 45.3, 15.9), (.10, .10, .42)) for a_ in (-1, 1)], tm_, .02)
     # the avenue goes on under the El
     fb = sets.bricks('farb', 'b58a72', 'a87d66'); wn = []; ls = []
     for x, w, h in ((-4.2, 1.9, 4.2), (-.6, 1.6, 3.4), (2.9, 1.8, 4.4)):

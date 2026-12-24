@@ -91,7 +91,7 @@ class Head:
         a, b = V(*srgb(skin[0])), V(*srgb(skin[1])); red = .75*blob(P, (0, -.18, -.028), .036)+.62*blob(X, (.088, -.085, -.045), .042)+.75*(X[:, 0] > .15)*np.clip((X[:, 0]-.15)/.02, 0, 1)
         lips = np.exp(-((P[:, 2]-.16*P[:, 0]**2/.05-MZ+.001)/.013)**2-(P[:, 0]/(MW*.9))**4)*(P[:, 1] < -.10); red = np.clip(red+.62*lips, 0, .92)[:, None]; c = a*(1-red)+b*red
         if not kid:
-            st = (1/(1+np.exp((P[:, 2]+.085+.35*np.clip(.07-abs(P[:, 0]), 0, 1))/.012)))*(P[:, 1] < .07)*(P[:, 2] > -.24); st = np.clip(st+.8*np.exp(-((P[:, 2]-MZ-.027)/.010)**2-(P[:, 0]/.055)**4)*(P[:, 1] < -.1), 0, 1)*(1-lips); st *= (.75+.25*R0(1).rand(len(P)))
+            st = (1/(1+np.exp((P[:, 2]+.085+.35*np.clip(.07-abs(P[:, 0]), 0, 1))/.012)))/(1+np.exp((P[:, 1]-.045)/.014))*np.clip((P[:, 2]+.262)/.075, 0, 1); st = np.clip(st+.8*np.exp(-((P[:, 2]-MZ-.027)/.010)**2-(P[:, 0]/.055)**4)*(P[:, 1] < -.1), 0, 1)*(1-lips); st *= (.75+.25*R0(1).rand(len(P)))
             c = c*(1-.62*st[:, None])+V(.10, .062, .055)*.62*st[:, None]
         else:
             r = R0(5)
@@ -153,8 +153,26 @@ def milo_hair(h):
     for i, x in enumerate(np.linspace(-.120, .105, 15)):   # loose fringe swept to his left
         yf = -.112+2.2*x*x; zf = .196-1.1*x*x+.012*r.randn(); w = r.uniform(.6, 1.25); out = .020+.022*r.rand(); drop = (.012+.050*r.rand()**1.6)*(1.25 if i in (3, 4, 10) else .55)
         p = V(x, yf, zf); G.append([p+V(-.02, .05, .012), p+V(.004, -out*.7, .034), p+V(.040*w, -out*1.15, .022-drop*.4), p+V(.066*w, -out*.8, -drop)])
-    cap_ = sculpt(h.name+'_scalp', lambda P: np.maximum(ell(P, c0, rad*1.012), np.maximum(-(P[:, 2]-(-.05+2.75*np.clip(-(P[:, 1]-.045), 0, .085))), -(P[:, 1]+.135))), (-.19, -.2, -.1), (.19, .22, .26), .006, mat(h.name+'_scalpm', '20110b', .8), 2); cap_.parent = h.root
-    return strands(h.name+'_locks', clumps(G, 95, .0165, 2, .0016), .00075, h.hm, h.root)
+    cap_ = sculpt(h.name+'_scalp', lambda P: np.maximum(ell(P, c0, rad*.988), np.maximum(-(P[:, 2]-(-.05+2.75*np.clip(-(P[:, 1]-.058), 0, .085))), -(P[:, 1]+.135))), (-.19, -.2, -.1), (.19, .22, .26), .006, mat(h.name+'_scalpm', '4a2e20', .7), 2); cap_.parent = h.root
+    # close-cropped layer: covers the scalp shell and its edge, so no bare or black band shows at the temples
+    Q = verts(cap_); Q = Q[((Q-c0)/rad @ np.ones((3, 1)))[:, 0] > -9]; o_ = (Q-c0)/rad; Q = Q[np.linalg.norm(o_, axis=1) > .976]; z0 = -.05+2.75*np.clip(-(Q[:, 1]-.045), 0, .085); Q = Q[Q[:, 2] > z0-.004]
+    n = 26000; p = Q[r.randint(0, len(Q), n)]+.004*r.randn(n, 3); d = (p-c0)/rad**2; d /= np.linalg.norm(d, axis=1)[:, None]; p = c0+(p-c0)/np.linalg.norm((p-c0)/rad, axis=1)[:, None]*.995
+    edge = (p[:, 1] < .02)*(p[:, 2] < .15); p[:, 1] -= edge*.016*r.rand(n)**1.7; p = c0+(p-c0)/np.linalg.norm((p-c0)/rad, axis=1)[:, None]*.995
+    g = V(0, .35, -1)+.35*r.randn(n, 3); front = np.clip(-(p[:, 1]+.02)/.05, 0, 1)*(p[:, 2] < .17); g[:, 1] -= .75*front; g -= d*(g*d).sum(1)[:, None]; g /= np.linalg.norm(g, axis=1)[:, None]
+    ln = (.020+.012*r.rand(n))[:, None, None]; u = np.linspace(0, 1, 5)[None, :, None]; crop = p[:, None]+g[:, None]*ln*u+d[:, None]*(.0030+.0075*np.sin(np.pi*u*.55)*r.rand(n)[:, None, None])
+    strands(h.name+'_crop', clear(crop), .00085, h.hm, h.root)
+    return strands(h.name+'_locks', clear(clumps(G, 95, .0165, 2, .0016)), .00075, h.hm, h.root)
+def clear(S, gap=.0022):
+    """Hair never passes through skin: points under the surface (ears included) slide back out."""
+    n, k, _ = S.shape; S = S.copy(); T = S[:, 1:].reshape(-1, 3); e = .0015
+    for _ in range(6):
+        d = head_sdf(T); m = d < gap
+        if not m.any(): break
+        q = T[m]; g = np.stack([head_sdf(q+V(*(e*np.eye(3)[i])))-head_sdf(q-V(*(e*np.eye(3)[i]))) for i in range(3)], 1); g /= np.linalg.norm(g, axis=1)[:, None]+1e-9; T[m] = q+g*(gap*1.1-d[m])[:, None]
+    S[:, 1:] = T.reshape(n, k-1, 3); return S[~ear_zone(S.reshape(-1, 3)).reshape(n, k).any(1)]
+def ear_zone(P):
+    """The ears and a finger's width around them stay free of hair."""
+    X = np.c_[abs(P[:, 0]), P[:, 1:]]; return (((X-V(.184, .014, -.006))/V(.040, .050, .066))**2).sum(1) < 1
 
 def walter_head():
     h = Head('walter', kid=True, skin=('eab08c', 'dd6f55'), hair='4a2716'); r = R0(21); G = []
