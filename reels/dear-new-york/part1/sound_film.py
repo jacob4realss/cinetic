@@ -1,4 +1,4 @@
-"""Music, effects and voices for the whole film, made from scratch. usage: sound_film.py out.wav [last shot]"""
+"""Music, effects and voices for the whole film, made from scratch. usage: sound_film.py out.wav [nomusic]"""
 import numpy as np, soundfile as sf, sys, json, subprocess
 from scipy.signal import butter, sosfilt, resample_poly, fftconvolve
 from plan import *
@@ -121,7 +121,11 @@ for i, (n, _, t0) in LINES.items():
 V_ = vo+(wet(far, .40, 3200, 1)-far)*.06
 e = np.sqrt(flt((V_**2).mean(1), 'lowpass', 5).clip(0)); act = np.clip(e*14, 0, 1); from scipy.ndimage import maximum_filter1d, uniform_filter1d
 hold = uniform_filter1d(maximum_filter1d(act[::480], 45), 13).repeat(480)[:N]; hold = np.pad(hold, (0, N-len(hold)), mode='edge'); duck = 1-.60*act; mduck = .42*(1-.62*hold)      # music sits well under every voice and stays down between words
-mix = V_+wet(mus, .9, 5000, .16)*1.1*mduck[:, None]+wet(fx, .5, 4000, .10)*(.5+.5*duck[:, None])+amb*(.55+.45*duck[:, None]); mix *= np.minimum(1, (N/SR-tt)*4).clip(0, 1)[:, None]; mix *= np.minimum(1, tt*50)[:, None]; g = 1
+MU_ = wet(mus, .9, 5000, .16)*1.1*mduck[:, None]; REST_ = V_+wet(fx, .5, 4000, .10)*(.5+.5*duck[:, None])+amb*(.55+.45*duck[:, None]); mix = REST_+MU_; mix *= np.minimum(1, (N/SR-tt)*4).clip(0, 1)[:, None]; mix *= np.minimum(1, tt*50)[:, None]; g = 1
 for _ in range(3):
     y = mix*g; y = np.where(abs(y) > .7, np.sign(y)*(.7+.17*np.tanh((abs(y)-.7)/.17)), y); sf.write(OUT, y, SR); o = subprocess.run(f'ffmpeg -hide_banner -i {OUT} -af ebur128=peak=true -f null -', shell=True, capture_output=True, text=True).stderr; I = float(o.split('I:')[-1].split('LUFS')[0]); g *= 10**((-14.5-I)/20)
 m_ = act > .5; q_ = lambda x: 20*np.log10(np.sqrt((x[m_]**2).mean())+1e-9); print('voice over music while talking, dB: now', round(q_(V_)-q_(1.1*mus*mduck[:, None]), 1), 'before', round(q_(V_)-q_(1.1*mus*duck[:, None]), 1)); r = lambda x: round(20*np.log10(np.sqrt((x**2).mean())+1e-9), 1); print('LUFS', I, 'peak', o.split('Peak:')[-1].strip()[:12], {n: r(x) for n, x in (('voice', V_), ('music', 1.1*mus*mduck[:, None]), ('fx', fx), ('air', amb))})
+
+if 'nomusic' in sys.argv:      # same voices, effects and levels with the music left out, so another track can go on top
+    g /= 10**((-14.5-I)/20); fade = (np.minimum(1, (N/SR-tt)*4).clip(0, 1)*np.minimum(1, tt*50))[:, None]; sf.write(OUT.replace('.wav', '_check_full.wav'), y, SR); sf.write(OUT.replace('.wav', '_check_music.wav'), MU_*fade*g, SR)
+    y = REST_*fade*g; y = np.where(abs(y) > .7, np.sign(y)*(.7+.17*np.tanh((abs(y)-.7)/.17)), y); sf.write(OUT, y, SR)
