@@ -99,6 +99,8 @@ put(fx, thud(120, .12, 40), stp+.30, .05); a, z = span('4k'); hh = E_('411'); [p
 a, z = span('4l'); city(a, z); rag(a, z, 4, .75); [put(fx, hoof(430 if k % 2 else 360), x, .15, .4) for k, x in enumerate(np.arange(a+.1, a+2.2, .24))]; [put(fx, knock(f)*.8+0, a+1.0+dt, g) for f, dt, g in ((900, 0, .16), (1250, .17, .10), (1100, .25, .05))]
 # ---------------------------------------------------------------- the jail
 a, z = span('5a'); room_tone(a, z); [put(fx, drip(1300+230*(k % 3)), x, .035, .6) for k, x in enumerate(np.arange(a+.7, z-.1, 2.35))]; put(fx, thud(70, .6, 9), a+.03, .30); put(fx, bell(392, 1.2), a+.03, .06)
+crun = lambda d_, g: (lambda t: noise(d_+.001, 900, 5200)[:len(t)]*(.35+.65*(R.rand(len(t)//400+1) > .45).repeat(400)[:len(t)])*np.exp(-t*20)*np.minimum(1, t*600)*g)(T(d_))
+put(fx, crun(.20, 1), a+4.68, .20, .3); [put(fx, crun(.10, 1), a+x, .07, .3) for x in (4.92, 5.08)]      # the evidence goes down
 put(mus, tuba(mid(43), .4), E_('502')+.12, .13); put(mus, tuba(mid(38), .5), E_('504')+.16, .13)
 # ---------------------------------------------------------------- the street, up to the cliffhanger
 a, z = span('6a')[0], span('6g')[1]; city(a, z); n_ = T(z-a); wd = noise(len(n_)/SR+.001, 180, 900)[:len(n_)]*(.5+.5*np.sin(2*np.pi*.23*n_))*np.minimum(1, n_)*np.minimum(1, (n_[-1]-n_)*20); put(amb, wd, a, .035)

@@ -497,7 +497,7 @@ if NAME in JL:
     sets_bricks = NY.sets.bricks; ir = cell(); vw = JL[NAME]; h, b = milo(); W_ = Walter(); Q_ = [(i, L(i), CUES[i]['who']) for _, i in dict((q[0], q[1]) for q in PLAN)[NAME]]; lm = [(i, t0) for i, t0, k in Q_ if k == 'M']; lw = [(i, t0) for i, t0, k in Q_ if k == 'W']
     if vw == 'two': [tube('bar', [(x, -1.55, -.5), (x, -1.55, 2.6)], [.017]*2, ir, 8, 2) for x in (-.62, .13, .88)]
     say_ = lambda t, L_: say(t, *L_) if L_ else {}; act = lambda t, L_: max([0]+[float(K(t, (t0-.15, 0), (t0+.05, 1), (t0+dur(i), 1), (t0+dur(i)+.25, 0))) for i, t0 in L_]); nod_ = lambda t, L_: sum(beats(t, t0, i) for i, t0 in L_)
-    ate = {'5a': L('504')-.30 if NAME == '5a' else 0}.get(NAME, -1)
+    ate = {'5a': L('504')-.56 if NAME == '5a' else 0}.get(NAME, -1)
     for f, t in S.frames():
         am, aw = act(t, lm), act(t, lw); nm, nw = nod_(t, lm), nod_(t, lw); T0 = t+f0/FPS
         # who looks at whom: Milo mostly straight ahead, a glance when he speaks; Walter can't stop looking at him
@@ -511,10 +511,23 @@ if NAME in JL:
         # Walter: legs swinging, pie, big eyes
         Jw = {k: v.copy() for k, v in SEATED.items()}; bob = .004*math.sin(T0*2.9)+.012*aw*abs(math.sin(T0*5)); [Jw.__setitem__(k, Jw[k]+V(-.012, 0, bob-(.045 if k in ('neck', 'head') else 0))) for k in ('chest', 'neck', 'head', 'shL', 'shR')]
         for i, s_ in enumerate('LR'): g = .085*math.sin(T0*3.1+i*2.6); Jw['an'+s_] = Jw['an'+s_]+V(0, g-.03, abs(g)*.2); Jw['ft'+s_] = Jw['ft'+s_]+V(0, g*1.15-.03, abs(g)*.3)
-        has = NAME == '5a' and t < ate; bite_ = float(K(t, (L('503')+.35, 0), (L('503')+.75, 1), (ate+.02, 1), (ate+.45, 0))) if NAME == '5a' else 0
-        hold = V(.140, -.265, .40)*(1-bite_)+V(.055, -.235, .690)*bite_ if NAME == '5a' and t < ate+.5 else V(.17, -.245, .275); Jw.update(elL=V(.275, -.02, .40+.08*bite_), wrL=hold, hdL=hold+V(-.060, -.055, .025), elR=V(-.285, .02, .42), wrR=V(-.20, -.225, .275), hdR=V(-.14, -.285, .245)); Jw = relen(Jw)
-        chew = .30*max(0, math.sin((t-ate)*13))*float(K(t, (ate, 0), (ate+.1, 1), (L('504')-.12, 1), (L('504')-.02, 0))) if NAME == '5a' else 0; mw = say_(t, lw); mw['jaw'] = max(mw.get('jaw', 0), chew); gw = {'5a': float(K(t, (0, 0), (L('501')+.4, 0), (L('501')+.7, 1), (ate-.1, .6), (ate+.35, 1))) if NAME == '5a' else 0}.get(NAME, 1.)
-        W_.stand(JW, .74, 0, f); W_.free(Jw, dict(tg=V(0, 0, 1), sn=V(0, -1, .1), haL=V(.3, -.5, .8), haR=V(0, -.5, 1), fa=V(0, -.6, 1)), (2+2*nw-7*gw*(vw != 'two')*0-6*gw, float(K(t, (0, -3), (D, 5)))+4*gw, -26*gw+(8*math.sin((t-lw[0][1])*15)*math.exp(-((t-lw[0][1]-.25)/.3)**2) if NAME in ('5d',) else 0)), 'hand' if has else None, f)
+        has = NAME == '5a' and t < ate; eat = float(K(t, (ate-.75, 0), (ate-.24, 1), (ate+.10, 1), (ate+.55, 0))) if NAME == '5a' else 0; push = float(K(t, (ate-.18, 0), (ate, 1))) if NAME == '5a' else 0
+        hold = V(.140, -.265, .40) if has else V(.17, -.245, .275)
+        if NAME == '5a' and not has: hold = V(.17, -.245, .275)
+        Jw.update(elL=V(.275, -.02, .40), wrL=hold, hdL=hold+V(-.060, -.055, .025), elR=V(-.285, .02, .42), wrR=V(-.20, -.225, .275), hdR=V(-.14, -.285, .245)); Jw = relen(Jw)
+        chew = .30*max(0, math.sin((t-ate)*13))*float(K(t, (ate+.08, 0), (ate+.16, 1), (L('504')-.06, 1), (L('504')+.02, 0))) if NAME == '5a' else 0; mw = say_(t, lw); mw['jaw'] = max(mw.get('jaw', 0), chew, 1.15*float(K(t, (ate-.42, 0), (ate-.22, 1), (ate-.02, 1), (ate+.08, 0))) if NAME == '5a' else 0); gw = {'5a': float(K(t, (0, 0), (L('501')+.4, 0), (L('501')+.7, 1), (L('504')-.40, .6), (L('504')+.05, 1))) if NAME == '5a' else 0}.get(NAME, 1.)
+        W_.stand(JW, .74, 0, f); UW, HW = (dict(tg=V(0, 0, 1), sn=V(0, -1, .1), haL=V(.3, -.5, .8), haR=V(0, -.5, 1), fa=V(0, -.6, 1)), (2+2*nw-7*gw*(vw != 'two')*0-6*gw, float(K(t, (0, -3), (D, 5)))+4*gw, -26*gw+(8*math.sin((t-lw[0][1])*15)*math.exp(-((t-lw[0][1]-.25)/.3)**2) if NAME in ('5d',) else 0))); PM = 'hand' if has else None
+        if eat > 0:      # the evidence goes in his mouth: the slice turns round, tip first, and the hand follows it all the way
+            W_.free(Jw, UW, HW, None); H4 = W_.b.Hm; mo = (H4@np.array([0, -.150, -.104, 1]))[:3]; fwd = H4[:3, 1]; e_ = eat; q = push
+            Rz = lambda e: Euler((rad(16-30*e), rad(-8*(1-e)), rad(-35-128*e))).to_matrix()
+            Rm = np.array(Rz(e_)); tip = Rm@V(0, -1, 0); Pm = mo-(np.array(Rz(1))@V(0, -1, 0))*(.112-.085*q); P0 = Jw['hdL']+V(-.045, -.050, .035)
+            arc = V(0, -.05, 0)*math.sin(math.pi*e_); Pc = P0*(1-e_)+Pm*e_+arc; sc = 1-.62*q
+            go = V(-.045, -.050, .035)*(1-e_)+(tip*(.055*sc)+V(0, 0, .030*sc))*e_; hd = Pc-go; la, lb, lh = LEN['elL'], LEN['wrL'], LEN['hdL']
+            dh = Jw['hdL']-Jw['wrL']; dh = dh/np.linalg.norm(dh)*(1-e_)+V(-.62, .10, .78)*e_; dh /= np.linalg.norm(dh); wr = hd-dh*lh; sh = Jw['shL']; v = wr-sh; dd = min(np.linalg.norm(v), (la+lb)*.995); v /= np.linalg.norm(v)
+            ca = (la*la+dd*dd-lb*lb)/(2*la*dd); pole = (Jw['elL']-sh)*(1-e_)+V(.75, -.25, -.60)*e_; pole = pole-v*(pole@v); pole /= np.linalg.norm(pole)
+            Jw['elL'] = sh+v*(la*ca)+pole*(la*math.sqrt(max(0, 1-ca*ca))); Jw['wrL'] = sh+v*dd; Jw['hdL'] = Jw['wrL']+dh*lh
+            if has: PM = np.eye(4); PM[:3, :3] = Rm@np.diag([sc, 1-.45*q, sc]); PM[:3, 3] = Pc
+        W_.free(Jw, UW, HW, PM, f); W_.pie.keyframe_insert('scale', frame=f)
         W_.h.pose(up=54+4*aw, blink=blinks(t, *[t0-.14 for _, t0 in lw], .55 if NAME in ('5i', '5g') else 9, D-.35), look=(-16*gw, 5*gw), brow=(.45+.5*aw, .45+.5*aw) if NAME != '5i' else (.7, .7), tilt=(5, 5) if NAME != '5i' else (11, 11), smile={'5i': .15, '5g': .35}.get(NAME, .75), frame=f, **mw)
         u = float(K(t, (0, 0), (D, 1)))
         if vw == 'two': cp = V(.10, -3.10+.16*u, .92)+hand(t); ct = V(.10, 0, .66); ln = 44; fc = 3.02-.16*u
