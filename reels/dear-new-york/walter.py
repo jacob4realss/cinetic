@@ -13,9 +13,13 @@ class Walter:
         zh = float(verts(t)[:, 2].min())+.022
         for x in (-.092, .092):
             q = [V(x*.80, .10, -.375), V(x*.86, .035, -.318), V(x*.92, -.035, -.342)]
+            bk = []      # the back: both straps run down and close in on each other, like the real thing
+            for z in np.linspace(zh, -.43, 7):
+                hit, loc, n, _ = t.ray_cast(Vector((x*(.30+.50*((z-zh)/(-.43-zh))), 1, z)), Vector((0, -1, 0))); bk.append(V(*loc)+V(0, .004, 0))
+            q = bk+q
             for z in np.linspace(-.42, zh, 7):
                 hit, loc, n, _ = t.ray_cast(Vector((x*(1-.15*(z+.385)/-.475), -1, z)), Vector((0, 1, 0))); q.append(V(*loc)+V(0, -.004-.012*max(0, (-z-.70)/.17), 0))
-            c = tube('susp', q, [.015]*10, br, 8, 4); c.scale = (1, 1, 1); follow(c, t, b.arm)
+            c = tube('susp', q, [.015]*len(q), br, 8, 4); c.scale = (1, 1, 1); follow(c, t, b.arm)
         def wedge(P): a = np.maximum(np.maximum(-P[:, 1]-.085, (abs(P[:, 0])*.92-.40*(.085-P[:, 1]*1)*.95)), abs(P[:, 2])-.024); return a
         crust = mat('crust', 'd8963f', .6, sss=.1, bump=[(60, .5, .006, (1, 1, 1))]); fil = mat('fill', '9c2f16', .15, sss=.2, coat=.8)
         s.pie = bpy.data.objects.new('pie', None); bpy.context.scene.collection.objects.link(s.pie)

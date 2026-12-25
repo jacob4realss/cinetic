@@ -135,7 +135,17 @@ def dissolve(o):
     m = o.data.materials[0].copy(); o.data.materials[0] = m; T = m.node_tree; N, L = T.nodes, T.links; out = next(n for n in N if n.type == 'OUTPUT_MATERIAL'); src = out.inputs[0].links[0].from_socket
     tc = N.new('ShaderNodeTexCoord'); sp = N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Object'], sp.inputs[0]); nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 55; L.new(tc.outputs['Object'], nz.inputs[0])
     def M(op, a, b): n = N.new('ShaderNodeMath'); n.operation = op; [L.new(x, n.inputs[i]) if hasattr(x, 'links') else setattr(n.inputs[i], 'default_value', x) for i, x in enumerate((a, b))]; return n.outputs[0]
-    v = N.new('ShaderNodeValue'); h = M('ADD', sp.outputs[2], M('MULTIPLY', M('SUBTRACT', nz.outputs[0], .5), .045)); d = M('SUBTRACT', h, v.outputs[0]); keep = M('GREATER_THAN', d, 0.); edge = M('LESS_THAN', d, .0075)
-    em = N.new('ShaderNodeEmission'); em.inputs[0].default_value = (*srgb('ffd89a'), 1); em.inputs[1].default_value = 9; tr = N.new('ShaderNodeBsdfTransparent'); m1 = N.new('ShaderNodeMixShader'); L.new(edge, m1.inputs[0]); L.new(src, m1.inputs[1]); L.new(em.outputs[0], m1.inputs[2]); m2 = N.new('ShaderNodeMixShader'); L.new(keep, m2.inputs[0]); L.new(tr.outputs[0], m2.inputs[1]); L.new(m1.outputs[0], m2.inputs[2]); L.new(m2.outputs[0], out.inputs[0])
+    v = N.new('ShaderNodeValue'); fine = N.new('ShaderNodeTexNoise'); fine.inputs['Scale'].default_value = 420; L.new(tc.outputs['Object'], fine.inputs[0])
+    h = M('ADD', sp.outputs[2], M('ADD', M('MULTIPLY', M('SUBTRACT', nz.outputs[0], .5), .030), M('MULTIPLY', M('SUBTRACT', fine.outputs[0], .5), .022))); d = M('SUBTRACT', h, v.outputs[0]); keep = M('GREATER_THAN', d, 0.)
+    # skin -> violet -> blue-white over the last few centimetres; the inside is a small galaxy, never hollow skin
+    k = M('DIVIDE', d, .052); rp = N.new('ShaderNodeValToRGB'); L.new(k, rp.inputs[0]); E = rp.color_ramp.elements; E[0].position = 0; E[0].color = (*srgb('e6ecff'), 1); E[1].position = 1; E[1].color = (*srgb('ff9a5c'), 1)
+    for a, c in ((.22, '9fb4ff'), (.50, 'a869ff')): q = E.new(a); q.color = (*srgb(c), 1)
+    em = N.new('ShaderNodeEmission'); L.new(rp.outputs[0], em.inputs[0]); em.inputs[1].default_value = 2.1
+    g = N.new('ShaderNodeMapRange'); L.new(d, g.inputs[0]); g.inputs[1].default_value = .004; g.inputs[2].default_value = .052; g.inputs[3].default_value = 1; g.inputs[4].default_value = 0; g.interpolation_type = 'SMOOTHSTEP'
+    n2 = N.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value = 60; L.new(tc.outputs['Object'], n2.inputs[0]); r2 = N.new('ShaderNodeValToRGB'); L.new(n2.outputs[0], r2.inputs[0]); E = r2.color_ramp.elements; E[0].position = .35; E[0].color = (*srgb('3a2a9a'), 1); E[1].position = .72; E[1].color = (*srgb('d9c4ff'), 1); q = E.new(.55); q.color = (*srgb('7f6bff'), 1)
+    ei = N.new('ShaderNodeEmission'); L.new(r2.outputs[0], ei.inputs[0]); ei.inputs[1].default_value = 1.5; ge = N.new('ShaderNodeNewGeometry')
+    tr = N.new('ShaderNodeBsdfTransparent'); m1, m2, m3 = [N.new('ShaderNodeMixShader') for _ in range(3)]
+    for m_, f_, a, b in ((m1, g.outputs[0], src, em.outputs[0]), (m3, ge.outputs['Backfacing'], ei.outputs[0], m1.outputs[0]), (m2, keep, tr.outputs[0], m3.outputs[0])): L.new(f_, m_.inputs[0]); L.new(a, m_.inputs[1]); L.new(b, m_.inputs[2])
+    L.new(m2.outputs[0], out.inputs[0])
     def set_(q, f): v.outputs[0].default_value = -.215+.17*q; v.outputs[0].keyframe_insert('default_value', frame=f)
     return set_

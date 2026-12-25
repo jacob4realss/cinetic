@@ -256,11 +256,11 @@ if NAME == '4l':      # carried off; the phone stays
         Mk = b.T['chest_']@np.array(Matrix.LocRotScale(Vector((.03, -.205, -.735)), Euler((rad(4), rad(10), 0)), None)); ph.hide_render = t < DR-1e-6; ph.keyframe_insert('hide_render', frame=f)
         if t >= DR-1e-6:
             if M0 is None: M0 = Mk.copy(); c0 = M0[:3, 3].copy()
-            d = t-DR; end = V(c0[0]-.06, c0[1]-.52, .014)
+            d = t-DR; end = V(c0[0]-.06, c0[1]-.52, .0125)
             if d < FA: q = d/FA; p = c0+(end-c0)*V(q, q, q*q*.85+q*.15)
             else: e_ = d-FA; p = end+V(.03*min(1, e_*4), 0, .045*max(0, math.sin(math.pi*min(1, e_/.17))))
-            R_ = np.array(Matrix(M0).to_quaternion().slerp(Euler((rad(-78), 0, rad(-14))).to_quaternion(), float(K(d, (0, 0), (FA, .94), (FA+.17, 1)))).to_matrix()); Mk = np.eye(4); Mk[:3, :3] = R_; Mk[:3, 3] = p
-        place(ph, Mk, f); w = float(K(t, (DR+.1, 0), (DR+1.35, 1))); setcam(V(.10+.0*w, -3.30+1.15*w, 1.02-.36*w)+hand(t), V(.16-.10*w, 0-.55*w, 1.12-1.02*w)+hand(t, .7), 42+10*w, 3.2, f)
+            R_ = np.array(Matrix(M0).to_quaternion().slerp(Euler((rad(-90), 0, rad(-14))).to_quaternion(), float(K(d, (0, 0), (FA, .94), (FA+.17, 1)))).to_matrix()); Mk = np.eye(4); Mk[:3, :3] = R_; Mk[:3, 3] = p
+        place(ph, Mk, f); w = float(K(t, (DR+.1, 0), (DR+1.35, 1))); setcam(V(.10+.0*w, -3.30+1.30*w, 1.02+.16*w)+hand(t), V(.16-.10*w, 0-.55*w, 1.12-1.02*w)+hand(t, .7), 42+10*w, 3.2, f)
 # ---------------------------------------------------------------- dusk
 STAND = lib(chest=(0, .10, .49), hip=(0, .075, .115), neck=(0, .07, .625), head=(0, .045, .895), sh=(.165, .09, .635), el=(.30, .09, .41), wr=(.31, -.02, .18), hd=(.30, -.05, .09), th=(.088, .055, .10), kn=(.10, .02, -.22), an=(.11, .06, -.54), ft=(.13, -.08, -.61))
 SU = dict(tg=V(0, -1, .1), sn=V(0, -1, .1), ha=V(0, -1, 0)); GR = .665      # his feet are this far under his origin
@@ -329,7 +329,7 @@ if NAME == '6f':
         u = float(K(t, (0, 0), (D, 1))); cp = V(-.42+.10*u, -1.55+.22*u, .62)+hand(t); setcam(cp, V(.02, 1.3, 1.06)+hand(t, .7), 40, 2.8, f, focus=2.75)
 if NAME == '6g':
     from cast import worn, dissolve
-    eve(); h, b = milo(); cw = worn(b); O = V(0, 0, GR); rims(O+V(0, -.2, .7), 1.2); hd_ = next(o for o, v in b.attach.items() if v[0] == 'haL'); ds = dissolve(hd_); n_ = 90; ST_ = stars(n_, 11); q_ = R0(12); B0 = np.sort(q_.rand(n_)); X0 = q_.uniform(-.042, .042, n_); D0 = q_.randn(n_, 3)
+    eve(); h, b = milo(); cw = worn(b); O = V(0, 0, GR); rims(O+V(0, -.2, .7), 1.2); hd_ = next(o for o, v in b.attach.items() if v[0] == 'haL'); ds = dissolve(hd_); n_ = 240; ST_ = stars(n_, 11); q_ = R0(12); B0 = np.sort(q_.rand(n_)); X0 = q_.uniform(-.042, .042, n_); D0 = q_.randn(n_, 3)
     for f, t in S.frames():
         J = breathe(STAND, t); r_ = float(K(t, (-.4, 0), (.45, 1))); J.update({k: J[k]*(1-r_)+v*r_ for k, v in dict(elL=V(.30, -.05, .44), wrL=V(.16, -.36, .575), hdL=V(.115, -.40, .675)).items()}); tw_ = float(K(t, (.9, 0), (1.9, 1)))
         b.pose(relen(up6(J, O)), dict(SU, haL=V(.15+.5*tw_, .9, .35), faL=V(0, -.5, 1)), headrot=(12, 3, 9), frame=f); h.pose(up=36, blink=blinks(t, .95), look=(9, -15), brow=(0, .3), tilt=(6, 4), frown=.14, frame=f); q = float(np.clip((t-.25)/1.95, 0, 1)); ds(q, f)
@@ -337,7 +337,7 @@ if NAME == '6g':
         for i, s_ in enumerate(ST_):
             tb = .25+1.95*B0[i]; ag = t-tb; z = -.205+.17*B0[i]; p = (Mh@np.r_[X0[i], -.01, z, 1])[:3]
             if ag > 0: p = p+V(.05*D0[i, 0]*ag+.05*ag, -.05*ag+.03*D0[i, 1]*ag, .17*ag+.05*ag*ag+.02*math.sin(ag*5+i))
-            s_.location = p; s_.scale = (max(1e-5, (.0032+.0022*abs(D0[i, 2]))*float(np.clip(ag*9, 0, 1))*math.exp(-max(0, ag)*.7)),)*3; [s_.keyframe_insert(k, frame=f) for k in ('location', 'scale')]
+            s_.location = p; s_.scale = (max(1e-5, (.0016+.0021*abs(D0[i, 2]))*float(np.clip(ag*9, 0, 1))*math.exp(-max(0, ag)*.7)),)*3; [s_.keyframe_insert(k, frame=f) for k in ('location', 'scale')]
         u = float(K(t, (0, 0), (D, 1))); cp = V(-.20, -1.45+.05*u, GR+.80)+hand(t); setcam(cp, V(.10, -.35, GR+.70)+hand(t, .7), 60, 2.8, f, focus=float(np.linalg.norm(cp-V(.12, -.40, GR+.67))))
 if NAME == '6i':      # he does something
     from walter import Walter; from cast import crown, cap_at, truck, worn
@@ -481,7 +481,7 @@ if NAME in ('7f', '7i', '7j'):
 # ---------------------------------------------------------------- the jail
 JW = V(.50, -.155, .085); JM = V(-.24, 0, 0)      # where Walter and Milo sit
 def cell():
-    warm_world('8a94a8', .30); bk = sets_bricks('cellb', '8f7f74', '7f7068'); bx((0, .62, 1.2), (3, .10, 1.8), bk, .01); bx((0, -1.0, FL-.05), (3, 2, .05), mat('cfl', '6f675f', .85, bump=[(18, .5, .012, (1, 1, 1)), (90, .3, .004, (1, 1, 1))]), .01); wd = mat('bench', '6d4629', .55, coat=.15, bump=[(22, .35, .006, (.1, 1, 1))])
+    warm_world('8a94a8', .30); bk = sets_bricks('cellb', '8f7f74', '7f7068'); bx((0, .62, 1.2), (3, .10, 1.8), bk, .01); bx((0, -1.0, -.346), (3, 2, .05), mat('cfl', '6f675f', .85, bump=[(18, .5, .012, (1, 1, 1)), (90, .3, .004, (1, 1, 1))]), .01); wd = mat('bench', '6d4629', .55, coat=.15, bump=[(22, .35, .006, (.1, 1, 1))])
     for y in (-.20, .02, .24): bx((0, y, .045), (1.6, .100, .028), wd, .012)
     ir = mat('bars', '2b2f33', .4, metal=.7); [bx((x, .02, -.20), (.035, .22, .22), ir, .01) for x in (-1.1, 0.1, 1.2)]; [tube('chain', [(sx*1.35, .50, .85), (sx*1.35, .10, .10)], [.013]*2, ir, 6, 2) for sx in (-1, 1)]
     boxes('winr', [((.12, .50, 2.02), (.36, .05, .05)), ((.12, .50, 1.50), (.36, .05, .05)), ((-.24, .50, 1.76), (.05, .05, .30)), ((.48, .50, 1.76), (.05, .05, .30))], mat('wst', 'a89c8c', .8), .012); bx((.12, .54, 1.76), (.32, .02, .24), mat('sky_', 'fff0d0', .5, emis=('ffe7b8', 2.2)), 0); [tube('wb', [(x, .485, 1.52), (x, .485, 2.0)], [.014]*2, ir, 6, 2) for x in (-.06, .12, .30)]

@@ -118,7 +118,7 @@ class Head:
             for i in range(n):
                 q = r.rand()*.93; p = np.array([np.interp(q, t, g[:, j]) for j in range(3)]); w = th*(1.0-.55*q); lay = r.uniform(-1, 1); p = p+V(0, -.0035*(1-lay*lay)*r.rand()-.001, lay*w)
                 d = V(sx*.85, .10+.28*q, -.28*lay+.18*(1-q)); d /= np.linalg.norm(d); S[i] = p+np.linspace(0, .016+.006*r.rand(), 5)[:, None]*d+np.linspace(0, 1, 5)[:, None]**2*V(0, 0, -.0025*np.sign(lay))
-            br = strands(name+'_brow', S, .00055, hm); br.location = (0, -.150 if not kid else -.146, .098 if not kid else .088); s.brows.append(br)
+            br = strands(name+'_brow', S, .00055, hm); br.location = (0, -.150 if not kid else -.146, .098 if not kid else .088); br.visible_shadow = False; s.brows.append(br)
         for q in [o, cav, up, lo]+s.eyes+[x for u, l, _ in s.lids for x in (u, l)]+s.brows: q.parent = s.root
         s.pose()
     def pose(s, blink=0, up=62, look=(0, 0), brow=(0, 0), tilt=(0, 0), low=-38, galaxy=0, spin=0, frame=None, **m):
