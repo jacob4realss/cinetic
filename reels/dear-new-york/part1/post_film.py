@@ -40,10 +40,10 @@ for k, (a, b, ws, on) in enumerate(_l):
     if k+1 < len(_l): b = min(b, _l[k+1][0])
     CAP.append((a, b, on, [capsprite(ws, h) for h in range(len(ws))], ws))
 F0, F1 = [int(x) for x in os.environ.get('PART', f'0,{N}').split(',')]
-title = text('Dear New York', 142, (255, 244, 220, 255), 330, 11); TT = LINES['102'][2]+d('102')+.55; TE = SHOTS['1a'][1]
+from titles import film_title, end_card
+TT = max(b for a, b, *_ in CAP if a < SHOTS['1a'][1]); TE = SHOTS['1a'][1]
 en_ = lambda n: SHOTS[n][0]/FPS+SHOTS[n][1]
 NIGHT = [(SHOTS[x][0]/FPS, en_(y)) for x, y in (('2a', '3d'), ('5a', '5a'), ('6a', '6g'))]
-PART2 = text('To be continued...', 118, (255, 244, 220, 255), 900, 10)
 def over(img, spr, sc, al, cy):
     if al <= 0: return img
     M = np.float32([[sc, 0, W/2*(1-sc)], [0, sc, cy*(1-sc)]]); s = cv2.warpAffine(spr, M, (W, H), flags=cv2.INTER_LINEAR); a = s[..., 3:]*al; return img*(1-a)+s[..., :3]*a
@@ -54,7 +54,7 @@ def frame(f):
         im = np.zeros((H, W, 3), 'f4')
         for a, b, on, sp, _ in CAP:
             if a <= t+1e-6 < b: im = over(im, sp[max(0, sum(t+1e-6 >= x for x in on)-1)], pop(t-a), 1, CY)
-        if t >= CARD: im = over(im, PART2, pop(t-CARD), min(1, (t-CARD)*14+.3), 900)
+        if t >= CARD: im = end_card(im, t-CARD+1/FPS)
         return (im.clip(0, 1)*255+.5).astype('u1')
     im = cv2.imread(f'{D}/f{SRC[f]:04d}.png').astype('f4')/255; im = cv2.resize(im, (W, H), interpolation=cv2.INTER_LANCZOS4); im = (im+.38*(im-cv2.GaussianBlur(im, (0, 0), 1.5))).clip(0, 1); night = any(a <= t+1e-6 < b for a, b in NIGHT)
     l = (im@np.array([.114, .587, .299], 'f4'))[..., None]; im = l+(im-l)*(1.08 if night else 1.13); k = .10 if night else .15; im = im.clip(0, 1); im = im*(1-k)+(im*im*(3-2*im))*k; im = im**.90 if night else im**.90*1.04*np.array([1.02, 1.0, .985], 'f4')
@@ -62,7 +62,7 @@ def frame(f):
     im = im+cv2.resize(np.roll(G[f % 5], (f*37 % 200, f*91 % 200), (0, 1)), (W, H))[..., None]*.0085
     for a, b, on, sp, _ in CAP:
         if a <= t+1e-6 < b: im = over(im, sp[max(0, sum(t+1e-6 >= x for x in on)-1)], pop(t-a), 1, CY)
-    if TT <= t < TE: e = t-TT; im = over(im, title, pop(e), min(1, e*14+.3), 330)
+    if TT <= t < TE: im = film_title(im, t-TT+1/FPS, TE-t)
     if t < .2: im = im*min(1, .35+t*3.3)
     return (im.clip(0, 1)*255+.5).astype('u1')
 if len(sys.argv) > 4:
